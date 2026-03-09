@@ -48,11 +48,13 @@ class DatabaseHelper {
     )
     ''');
 
-    // 2️⃣ CATEGORY
+    // 2️⃣ CATEGORY - Linked to account_id
     await db.execute('''
     CREATE TABLE categories(
       category_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      account_id INTEGER NOT NULL,
       category_name TEXT NOT NULL,
+      FOREIGN KEY(account_id) REFERENCES accounts(account_id)
     )
     ''');
 
