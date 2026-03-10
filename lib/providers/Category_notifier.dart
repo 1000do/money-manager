@@ -10,18 +10,12 @@ class CategoryNotifier extends _$CategoryNotifier {
 
   @override
   Future<List<Category>> build() async {
-    // Mac dinh lay tat ca, sau nay co the loc theo accountId neu can
     return await _categoryDAO.getAllCategories();
   }
 
-  Future<void> addCategory(Category category) async {
+  Future<void> addCategory(String name, {int? iconCode}) async {
+    final category = Category(categoryName: name, categoryIcon: iconCode);
     await _categoryDAO.insertCategory(category);
-    ref.invalidateSelf();
-    await future;
-  }
-
-  Future<void> editCategory(Category category) async {
-    await _categoryDAO.updateCategory(category);
     ref.invalidateSelf();
     await future;
   }
@@ -32,3 +26,4 @@ class CategoryNotifier extends _$CategoryNotifier {
     await future;
   }
 }
+
