@@ -26,3 +26,4 @@ class CategoryNotifier extends _$CategoryNotifier {
     await future;
   }
 }
+
