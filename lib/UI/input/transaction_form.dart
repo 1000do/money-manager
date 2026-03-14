@@ -81,6 +81,16 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     }
   }
 
+  void _showCateManagement(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => const CateManagementSheet(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final categoryAsync = ref.watch(categoryProvider);
@@ -88,6 +98,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
 
     return Scaffold(
       backgroundColor: Colors.black,
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         backgroundColor: Colors.black,
         title: Text(widget.isEditMode ? 'Sửa giao dịch' : 'Thêm giao dịch', 
@@ -105,7 +116,6 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
       ),
       body: Column(
         children: [
-          // Thêm Toggle Thu nhập / Chi tiêu
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Row(
@@ -206,8 +216,17 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                         crossAxisSpacing: 10,
                         childAspectRatio: 0.85,
                       ),
-                      itemCount: categories.length,
+                      itemCount: categories.length + 1,
                       itemBuilder: (context, index) {
+                        if (index == categories.length) {
+                          return _buildCategoryItem(
+                            name: 'Chỉnh sửa',
+                            icon: Icons.edit,
+                            color: Colors.grey,
+                            isSelected: false,
+                            onTap: () => _showCateManagement(context),
+                          );
+                        }
                         final cat = categories[index];
                         return _buildCategoryItem(
                           name: cat.categoryName,
@@ -225,7 +244,6 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
               ),
             ),
           ),
-          // Bọc nút bấm vào SafeArea để tránh bị thanh điều hướng đè lên
           SafeArea(
             top: false,
             child: Padding(
@@ -329,5 +347,151 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
       case 'Y tế': return Colors.teal;
       default: return Colors.white70;
     }
+  }
+}
+
+class CateManagementSheet extends ConsumerStatefulWidget {
+  const CateManagementSheet({super.key});
+
+  @override
+  ConsumerState<CateManagementSheet> createState() => _CateManagementSheetState();
+}
+
+class _CateManagementSheetState extends ConsumerState<CateManagementSheet> {
+  final TextEditingController _nameController = TextEditingController();
+  int _selectedIconCode = Icons.category.codePoint;
+
+  final List<IconData> _availableIcons = [
+    Icons.restaurant,
+    Icons.local_mall,
+    Icons.checkroom,
+    Icons.face_retouching_natural,
+    Icons.home,
+    Icons.medical_services,
+    Icons.directions_car,
+    Icons.flight,
+    Icons.school,
+    Icons.movie,
+    Icons.sports_soccer,
+    Icons.card_giftcard,
+    Icons.work,
+    Icons.pets,
+    Icons.coffee,
+    Icons.fitness_center,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = ref.watch(categoryProvider);
+
+    return SingleChildScrollView(
+      child: Container(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          left: 16,
+          right: 16,
+          top: 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Center(
+              child: Text('Quản lý danh mục', 
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)
+              ),
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _nameController,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: 'Tên danh mục mới',
+                hintStyle: const TextStyle(color: Colors.grey),
+                filled: true,
+                fillColor: const Color(0xFF2C2C2C),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text('Chọn biểu tượng', 
+              style: TextStyle(color: Colors.grey, fontSize: 14)
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 50,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: _availableIcons.length,
+                itemBuilder: (context, index) {
+                  final icon = _availableIcons[index];
+                  final isSelected = _selectedIconCode == icon.codePoint;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedIconCode = icon.codePoint),
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 12),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isSelected ? Colors.blue.withOpacity(0.2) : Colors.transparent,
+                        border: Border.all(color: isSelected ? Colors.blue : Colors.grey, width: 1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(icon, color: isSelected ? Colors.blue : Colors.grey),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () {
+                  if (_nameController.text.isNotEmpty) {
+                    ref.read(categoryProvider.notifier).addCategory(
+                      _nameController.text,
+                      iconCode: _selectedIconCode,
+                    );
+                    _nameController.clear();
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                child: const Text('Thêm danh mục', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Divider(color: Colors.white10),
+            const SizedBox(height: 8),
+            categories.when(
+              data: (list) => SizedBox(
+                height: 200,
+                child: ListView.separated(
+                  itemCount: list.length,
+                  separatorBuilder: (context, index) => const Divider(color: Colors.white10),
+                  itemBuilder: (context, i) => ListTile(
+                    leading: Icon(
+                      IconData(list[i].categoryIcon ?? Icons.category.codePoint, fontFamily: 'MaterialIcons'),
+                      color: Colors.blue,
+                    ),
+                    title: Text(list[i].categoryName, style: const TextStyle(color: Colors.white)),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.remove_circle, color: Colors.redAccent),
+                      onPressed: () => ref.read(categoryProvider.notifier).deleteCategory(list[i].categoryId!),
+                    ),
+                  ),
+                ),
+              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, s) => Text('Error: $e'),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
   }
 }
