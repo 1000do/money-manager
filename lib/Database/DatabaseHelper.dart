@@ -4,8 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 class DatabaseHelper {
   static const _databaseName = 'expense_management.db';
-  // Nâng version lên 3 để thêm bảng trung gian account_categories
-  static const _databaseVersion = 3;
+  static const _databaseVersion = 4; // Tăng version để thêm cột balance
 
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
@@ -26,32 +25,27 @@ class DatabaseHelper {
       version: _databaseVersion,
       onCreate: _onCreate,
       onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < newVersion) {
-          // Xóa và tạo lại để đảm bảo cấu trúc sạch (Lưu ý: sẽ mất dữ liệu cũ)
-          await db.execute('DROP TABLE IF EXISTS account_categories');
-          await db.execute('DROP TABLE IF EXISTS transactions');
-          await db.execute('DROP TABLE IF EXISTS categories');
-          await db.execute('DROP TABLE IF EXISTS accounts');
-          await _onCreate(db, newVersion);
+        if (oldVersion < 4) {
+          // Logic nâng cấp cho version 4: Thêm cột balance vào bảng accounts
+          await db.execute('ALTER TABLE accounts ADD COLUMN balance REAL DEFAULT 0');
         }
       },
     );
   }
 
   Future<void> _onCreate(Database db, int version) async {
-    // 1. Bảng ACCOUNT
     await db.execute('''
     CREATE TABLE accounts(
       account_id INTEGER PRIMARY KEY AUTOINCREMENT,
       phone TEXT NOT NULL UNIQUE,
       password TEXT NOT NULL,
       name TEXT,
+      balance REAL DEFAULT 0,
       created_date TEXT,
       status INTEGER DEFAULT 1
     )
     ''');
 
-    // 2. Bảng CATEGORY (Chứa thông tin gốc của danh mục)
     await db.execute('''
     CREATE TABLE categories(
       category_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -60,7 +54,6 @@ class DatabaseHelper {
     )
     ''');
 
-    // 3. Bảng trung gian ACCOUNT_CATEGORIES (Quan hệ Nhiều - Nhiều)
     await db.execute('''
     CREATE TABLE account_categories(
       account_id INTEGER NOT NULL,
@@ -71,7 +64,6 @@ class DatabaseHelper {
     )
     ''');
 
-    // Chèn danh mục mặc định vào bảng categories
     final List<Map<String, dynamic>> defaultCategories = [
       {'category_name': 'Ăn uống', 'category_icon': Icons.restaurant.codePoint},
       {'category_name': 'Chi tiêu', 'category_icon': Icons.local_mall.codePoint},
@@ -85,7 +77,6 @@ class DatabaseHelper {
       await db.insert('categories', cat);
     }
 
-    // 4. Bảng TRANSACTIONS
     await db.execute('''
     CREATE TABLE transactions(
       transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -99,5 +90,14 @@ class DatabaseHelper {
       FOREIGN KEY(category_id) REFERENCES categories(category_id)
     )
     ''');
+
+    // Chèn một tài khoản mặc định để sử dụng
+    await db.insert('accounts', {
+      'phone': '0000000000',
+      'password': '123',
+      'name': 'Người dùng mặc định',
+      'balance': 0,
+      'created_date': DateTime.now().toIso8601String(),
+    });
   }
 }

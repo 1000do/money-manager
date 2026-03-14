@@ -1,0 +1,49 @@
+import '../Database/DatabaseHelper.dart';
+import '../Models/Transaction.dart';
+
+class TransactionDAO {
+  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+
+  Future<int> insertTransaction(Transaction transaction) async {
+    final db = await _dbHelper.database;
+    return await db.insert('transactions', transaction.toMap());
+  }
+
+  Future<int> updateTransaction(Transaction transaction) async {
+    final db = await _dbHelper.database;
+    return await db.update(
+      'transactions',
+      transaction.toMap(),
+      where: 'transaction_id = ?',
+      whereArgs: [transaction.transactionId],
+    );
+  }
+
+  Future<int> deleteTransaction(int id) async {
+    final db = await _dbHelper.database;
+    return await db.delete('transactions', where: 'transaction_id = ?', whereArgs: [id]);
+  }
+
+  Future<List<Transaction>> getAllTransactions() async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.rawQuery('''
+      SELECT t.*, c.category_name, c.category_icon
+      FROM transactions t
+      JOIN categories c ON t.category_id = c.category_id
+      ORDER BY t.transaction_date DESC, t.transaction_id DESC
+    ''');
+    return List.generate(maps.length, (i) => Transaction.fromMap(maps[i]));
+  }
+
+  Future<List<Transaction>> getTransactionsByAccount(int accountId) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.rawQuery('''
+      SELECT t.*, c.category_name, c.category_icon
+      FROM transactions t
+      JOIN categories c ON t.category_id = c.category_id
+      WHERE t.account_id = ?
+      ORDER BY t.transaction_date DESC
+    ''', [accountId]);
+    return List.generate(maps.length, (i) => Transaction.fromMap(maps[i]));
+  }
+}
