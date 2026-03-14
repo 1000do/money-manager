@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../Models/Category.dart';
+import '../../Models/Transaction.dart';
 import '../../providers/Category_notifier.dart';
+import '../../providers/Transaction_notifier.dart';
 
 class TransactionForm extends ConsumerStatefulWidget {
   final bool isIncome;
   final bool isEditMode;
-  final Map<String, dynamic>? initialData;
+  final Transaction? initialTransaction;
 
   const TransactionForm({
     super.key,
     required this.isIncome,
     this.isEditMode = false,
-    this.initialData,
+    this.initialTransaction,
   });
 
   @override
@@ -21,6 +23,7 @@ class TransactionForm extends ConsumerStatefulWidget {
 }
 
 class _TransactionFormState extends ConsumerState<TransactionForm> {
+  late bool _isIncome;
   DateTime selectedDate = DateTime.now();
   int? selectedCategoryId;
   final TextEditingController _amountController = TextEditingController();
@@ -29,23 +32,105 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   @override
   void initState() {
     super.initState();
-    if (widget.isEditMode && widget.initialData != null) {
-      _amountController.text = widget.initialData!['amount'].toString();
-      _noteController.text = widget.initialData!['note'] ?? '';
-      selectedDate = widget.initialData!['date'] ?? DateTime.now();
-      selectedCategoryId = widget.initialData!['categoryId'];
+    _isIncome = widget.isIncome;
+    if (widget.isEditMode && widget.initialTransaction != null) {
+      _amountController.text = widget.initialTransaction!.amount.toString();
+      _noteController.text = widget.initialTransaction!.note ?? '';
+      if (widget.initialTransaction!.transactionDate != null) {
+        selectedDate = DateTime.parse(widget.initialTransaction!.transactionDate!);
+      }
+      selectedCategoryId = widget.initialTransaction!.categoryId;
+      _isIncome = widget.initialTransaction!.transactionType == 'income';
     }
+  }
+
+  void _saveTransaction() async {
+    if (selectedCategoryId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vui lòng chọn danh mục')),
+      );
+      return;
+    }
+
+    final double? amount = double.tryParse(_amountController.text);
+    if (amount == null || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vui lòng nhập số tiền hợp lệ')),
+      );
+      return;
+    }
+
+    final transaction = Transaction(
+      transactionId: widget.isEditMode ? widget.initialTransaction!.transactionId : null,
+      accountId: 1, // Default account
+      categoryId: selectedCategoryId!,
+      transactionType: _isIncome ? 'income' : 'expense',
+      amount: amount,
+      note: _noteController.text,
+      transactionDate: DateFormat('yyyy-MM-dd').format(selectedDate),
+    );
+
+    if (widget.isEditMode) {
+      await ref.read(transactionProvider.notifier).updateTransaction(transaction);
+    } else {
+      await ref.read(transactionProvider.notifier).addTransaction(transaction);
+    }
+
+    if (mounted) {
+      Navigator.pop(context);
+    }
+  }
+
+  void _showCateManagement(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => const CateManagementSheet(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final categoryAsync = ref.watch(categoryProvider);
-    final labelAmount = widget.isIncome ? 'Tiền thu' : 'Tiền chi';
+    final labelAmount = _isIncome ? 'Tiền thu' : 'Tiền chi';
 
-    return Container(
-      color: Colors.black,
-      child: Column(
+    return Scaffold(
+      backgroundColor: Colors.black,
+      resizeToAvoidBottomInset: true,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        title: Text(widget.isEditMode ? 'Sửa giao dịch' : 'Thêm giao dịch', 
+          style: const TextStyle(color: Colors.white)),
+        leading: IconButton(
+          icon: const Icon(Icons.close, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _saveTransaction,
+            child: const Text('LƯU', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold)),
+          )
+        ],
+      ),
+      body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildTypeToggleButton('Chi tiêu', !_isIncome, Colors.red, () {
+                  setState(() => _isIncome = false);
+                }),
+                const SizedBox(width: 16),
+                _buildTypeToggleButton('Thu nhập', _isIncome, Colors.green, () {
+                  setState(() => _isIncome = true);
+                }),
+              ],
+            ),
+          ),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
@@ -153,32 +238,56 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                       },
                     ),
                     loading: () => const Center(child: CircularProgressIndicator()),
-                    error: (e, s) => Text('Error: $e'),
+                    error: (e, s) => Text('Error: $e', style: const TextStyle(color: Colors.red)),
                   ),
                 ],
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: SizedBox(
-              width: double.infinity,
-              height: 54,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2C2C2C),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
-                  elevation: 0,
-                ),
-                child: Text(
-                  'Nhập khoản $labelAmount',
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: _saveTransaction,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2C2C2C),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    widget.isEditMode ? 'Cập nhật giao dịch' : 'Nhập khoản $labelAmount',
+                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
                 ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildTypeToggleButton(String label, bool isSelected, Color activeColor, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? activeColor : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: isSelected ? activeColor : Colors.grey),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : Colors.grey,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
@@ -239,16 +348,6 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
       default: return Colors.white70;
     }
   }
-
-  void _showCateManagement(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E1E1E),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => const CateManagementSheet(),
-    );
-  }
 }
 
 class CateManagementSheet extends ConsumerStatefulWidget {
@@ -285,112 +384,113 @@ class _CateManagementSheetState extends ConsumerState<CateManagementSheet> {
   Widget build(BuildContext context) {
     final categories = ref.watch(categoryProvider);
 
-    return Container(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 16,
-        right: 16,
-        top: 16,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Center(
-            child: Text('Quản lý danh mục', 
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)
-            ),
-          ),
-          const SizedBox(height: 20),
-          TextField(
-            controller: _nameController,
-            style: const TextStyle(color: Colors.white),
-            decoration: InputDecoration(
-              hintText: 'Tên danh mục mới',
-              hintStyle: const TextStyle(color: Colors.grey),
-              filled: true,
-              fillColor: const Color(0xFF2C2C2C),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Text('Chọn biểu tượng', 
-            style: TextStyle(color: Colors.grey, fontSize: 14)
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 50,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: _availableIcons.length,
-              itemBuilder: (context, index) {
-                final icon = _availableIcons[index];
-                final isSelected = _selectedIconCode == icon.codePoint;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedIconCode = icon.codePoint),
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 12),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: isSelected ? Colors.blue.withOpacity(0.2) : Colors.transparent,
-                      border: Border.all(color: isSelected ? Colors.blue : Colors.grey, width: 1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(icon, color: isSelected ? Colors.blue : Colors.grey),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 20),
-          // Nút Thêm danh mục mới đặt dưới thanh biểu tượng
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: () {
-                if (_nameController.text.isNotEmpty) {
-                  ref.read(categoryProvider.notifier).addCategory(
-                    _nameController.text,
-                    iconCode: _selectedIconCode,
-                  );
-                  _nameController.clear();
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    return SingleChildScrollView(
+      child: Container(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          left: 16,
+          right: 16,
+          top: 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Center(
+              child: Text('Quản lý danh mục', 
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)
               ),
-              child: const Text('Thêm danh mục', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             ),
-          ),
-          const SizedBox(height: 24),
-          const Divider(color: Colors.white10),
-          const SizedBox(height: 8),
-          categories.when(
-            data: (list) => SizedBox(
-              height: 200,
-              child: ListView.separated(
-                itemCount: list.length,
-                separatorBuilder: (context, index) => const Divider(color: Colors.white10),
-                itemBuilder: (context, i) => ListTile(
-                  leading: Icon(
-                    IconData(list[i].categoryIcon ?? Icons.category.codePoint, fontFamily: 'MaterialIcons'),
-                    color: Colors.blue,
-                  ),
-                  title: Text(list[i].categoryName, style: const TextStyle(color: Colors.white)),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.remove_circle, color: Colors.redAccent),
-                    onPressed: () => ref.read(categoryProvider.notifier).deleteCategory(list[i].categoryId!),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _nameController,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: 'Tên danh mục mới',
+                hintStyle: const TextStyle(color: Colors.grey),
+                filled: true,
+                fillColor: const Color(0xFF2C2C2C),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text('Chọn biểu tượng', 
+              style: TextStyle(color: Colors.grey, fontSize: 14)
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 50,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: _availableIcons.length,
+                itemBuilder: (context, index) {
+                  final icon = _availableIcons[index];
+                  final isSelected = _selectedIconCode == icon.codePoint;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedIconCode = icon.codePoint),
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 12),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isSelected ? Colors.blue.withOpacity(0.2) : Colors.transparent,
+                        border: Border.all(color: isSelected ? Colors.blue : Colors.grey, width: 1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(icon, color: isSelected ? Colors.blue : Colors.grey),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () {
+                  if (_nameController.text.isNotEmpty) {
+                    ref.read(categoryProvider.notifier).addCategory(
+                      _nameController.text,
+                      iconCode: _selectedIconCode,
+                    );
+                    _nameController.clear();
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                child: const Text('Thêm danh mục', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Divider(color: Colors.white10),
+            const SizedBox(height: 8),
+            categories.when(
+              data: (list) => SizedBox(
+                height: 200,
+                child: ListView.separated(
+                  itemCount: list.length,
+                  separatorBuilder: (context, index) => const Divider(color: Colors.white10),
+                  itemBuilder: (context, i) => ListTile(
+                    leading: Icon(
+                      IconData(list[i].categoryIcon ?? Icons.category.codePoint, fontFamily: 'MaterialIcons'),
+                      color: Colors.blue,
+                    ),
+                    title: Text(list[i].categoryName, style: const TextStyle(color: Colors.white)),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.remove_circle, color: Colors.redAccent),
+                      onPressed: () => ref.read(categoryProvider.notifier).deleteCategory(list[i].categoryId!),
+                    ),
                   ),
                 ),
               ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, s) => Text('Error: $e'),
             ),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, s) => Text('Error: $e'),
-          ),
-          const SizedBox(height: 20),
-        ],
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
     );
   }

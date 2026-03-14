@@ -5,7 +5,12 @@ import 'package:sqflite/sqflite.dart';
 class DatabaseHelper {
   static const _databaseName = 'expense_management.db';
   // Nâng version lên 3 để thêm bảng trung gian account_categories
-  static const _databaseVersion = 3;
+  // Nâng version lên 4 để thêm bảng budget_limit, notifications
+  // Nâng version lên 5 để thêm sửa bảng budget_limit, notifications
+  // Nâng version lên 6 để đổi bảng budget_limit thành expense_records
+  // Nâng version lên 7 để thêm cột account_id vô expense_records
+  // Nâng version lên 8 để thêm expense_view
+  static const _databaseVersion = 8;
 
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
@@ -32,6 +37,9 @@ class DatabaseHelper {
           await db.execute('DROP TABLE IF EXISTS transactions');
           await db.execute('DROP TABLE IF EXISTS categories');
           await db.execute('DROP TABLE IF EXISTS accounts');
+          await db.execute('DROP TABLE IF EXISTS budget_limit');
+          await db.execute('DROP TABLE IF EXISTS expense_records');
+          await db.execute('DROP TABLE IF EXISTS notifications');
           await _onCreate(db, newVersion);
         }
       },
@@ -98,6 +106,40 @@ class DatabaseHelper {
       FOREIGN KEY(account_id) REFERENCES accounts(account_id),
       FOREIGN KEY(category_id) REFERENCES categories(category_id)
     )
+    ''');
+
+
+    await db.execute('''
+    CREATE TABLE expense_records(
+      record_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      account_id INTEGER NOT NULL,
+      warning_amount REAL NOT NULL,
+      limit_amount REAL NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date TEXT NOT NULL,
+      warning_toggle INTEGER NOT NULL DEFAULT 0 CHECK(warning_toggle IN(0,1)),
+      limit_toggle INTEGER NOT NULL DEFAULT 0 CHECK(limit_toggle IN (0,1)),
+      FOREIGN KEY (account_id) REFERENCES accounts(account_id)
+    )
+    ''');
+
+
+    await db.execute('''
+    CREATE TABLE notifications(
+      notification_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      account_id INTEGER NOT NULL,
+      message TEXT NOT NULL,
+      created_date TEXT NOT NULL,
+      is_read INTEGER NOT NULL DEFAULT 0 CHECK(is_read IN (0,1)),
+      FOREIGN KEY(account_id) REFERENCES accounts(account_id)
+    )
+    ''');
+
+    await db.execute('''
+    CREATE VIEW expenses_view AS
+    SELECT transaction_id, account_id, category_id, amount, transaction_date
+    FROM transactions
+    WHERE transaction_type = 'expense';
     ''');
   }
 }
