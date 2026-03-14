@@ -10,7 +10,6 @@ class AccountNotifier extends _$AccountNotifier {
 
   @override
   Future<Account?> build() async {
-    // Sử dụng Model Account từ file Models/Account.dart
     return await _accountDAO.getAccountById(1);
   }
 
@@ -24,18 +23,6 @@ class AccountNotifier extends _$AccountNotifier {
 
     await _accountDAO.updateBalance(currentAccount.accountId!, newBalance);
     
-    // Làm mới dữ liệu từ DB
-    ref.invalidateSelf();
-    await future;
-  }
-
-  Future<void> setInitialBalance(double balance) async {
-    final currentAccount = state.value;
-    if (currentAccount == null) return;
-
-    await _accountDAO.updateBalance(currentAccount.accountId!, balance);
-    
-    // Làm mới dữ liệu từ DB
     ref.invalidateSelf();
     await future;
   }
