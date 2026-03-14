@@ -225,21 +225,25 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: SizedBox(
-              width: double.infinity,
-              height: 54,
-              child: ElevatedButton(
-                onPressed: _saveTransaction,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2C2C2C),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
-                  elevation: 0,
-                ),
-                child: Text(
-                  widget.isEditMode ? 'Cập nhật giao dịch' : 'Nhập khoản $labelAmount',
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+          // Bọc nút bấm vào SafeArea để tránh bị thanh điều hướng đè lên
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: _saveTransaction,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2C2C2C),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    widget.isEditMode ? 'Cập nhật giao dịch' : 'Nhập khoản $labelAmount',
+                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
                 ),
               ),
             ),
