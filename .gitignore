@@ -1,5 +1,6 @@
 # Miscellaneous
 devtools_options.yaml.backup
+**/*.g.dart
 *.class
 *.log
 *.pyc
