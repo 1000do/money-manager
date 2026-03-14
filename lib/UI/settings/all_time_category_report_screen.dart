@@ -1,34 +1,76 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
+// === THÊM MỚI IMPORT ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:money_manager/providers/Transaction_notifier.dart';
+import 'package:money_manager/Models/Transaction.dart';
 
-class AllTimeCategoryReportScreen extends StatefulWidget {
+// === SỬA: StatefulWidget -> ConsumerStatefulWidget ===
+class AllTimeCategoryReportScreen extends ConsumerStatefulWidget {
   const AllTimeCategoryReportScreen({super.key});
 
   @override
-  State<AllTimeCategoryReportScreen> createState() => _AllTimeCategoryReportScreenState();
+  ConsumerState<AllTimeCategoryReportScreen> createState() => _AllTimeCategoryReportScreenState();
 }
 
-class _AllTimeCategoryReportScreenState extends State<AllTimeCategoryReportScreen> {
+class _AllTimeCategoryReportScreenState extends ConsumerState<AllTimeCategoryReportScreen> {
   bool _isExpenseTab = true;
-
-  final List<Map<String, dynamic>> _categories = [
-    {'name': 'Ăn uống', 'amount': 0, 'percent': 0.0, 'icon': Icons.restaurant, 'color': Colors.orange},
-    {'name': 'Chi tiêu hàng ngày', 'amount': 120000, 'percent': 95.5, 'icon': Icons.local_mall, 'color': Colors.green},
-    {'name': 'Quần áo', 'amount': 5656, 'percent': 4.5, 'icon': Icons.checkroom, 'color': Colors.blue},
-  ];
 
   @override
   Widget build(BuildContext context) {
+    final transactionsAsync = ref.watch(transactionProvider);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Toàn thời gian')),
-      body: Column(
-        children: [
-          _buildTabs(),
-          _buildPieChart(),
-          const Divider(height: 1, color: Colors.white24),
-          Expanded(child: _buildCategoryList()),
-        ],
+      body: transactionsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (err, stack) => Center(child: Text('Lỗi: $err')),
+        data: (allTransactions) {
+          // --- LOGIC TÍNH TOÁN DỮ LIỆU THẬT ---
+          double totalIncome = 0;
+          double totalExpense = 0;
+          Map<String, Map<String, dynamic>> categoryMap = {};
+
+          for (var t in allTransactions) {
+            if (t.transactionType == 'income') {
+              totalIncome += t.amount;
+            } else {
+              totalExpense += t.amount;
+            }
+
+            if (t.transactionType == (_isExpenseTab ? 'expense' : 'income')) {
+              final name = t.categoryName ?? 'Khác';
+              if (!categoryMap.containsKey(name)) {
+                categoryMap[name] = {
+                  'name': name,
+                  'amount': 0.0,
+                  'icon': IconData(t.categoryIcon ?? Icons.help.codePoint, fontFamily: 'MaterialIcons'),
+                  'color': Colors.primaries[categoryMap.length % Colors.primaries.length],
+                };
+              }
+              categoryMap[name]!['amount'] += t.amount;
+            }
+          }
+
+          final currentTotal = _isExpenseTab ? totalExpense : totalIncome;
+          final categoryList = categoryMap.values.map((cat) {
+            final percent = currentTotal > 0 ? (cat['amount'] / currentTotal * 100) : 0.0;
+            return {
+              ...cat,
+              'percent': double.parse(percent.toStringAsFixed(1)),
+            };
+          }).toList()..sort((a, b) => b['amount'].compareTo(a['amount']));
+
+          return Column(
+            children: [
+              _buildTabs(),
+              _buildPieChart(categoryList),
+              const Divider(height: 1, color: Colors.white24),
+              Expanded(child: _buildCategoryList(categoryList)),
+            ],
+          );
+        },
       ),
     );
   }
@@ -36,31 +78,28 @@ class _AllTimeCategoryReportScreenState extends State<AllTimeCategoryReportScree
   Widget _buildTabs() {
     return Row(
       children: [
-        Expanded(
-          child: GestureDetector(
-            onTap: () => setState(() => _isExpenseTab = true),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: _isExpenseTab ? Colors.blue : Colors.transparent, width: 2))),
-              child: Center(child: Text('Chi tiêu', style: TextStyle(color: _isExpenseTab ? Colors.blue : Colors.grey, fontWeight: FontWeight.bold))),
-            ),
-          ),
-        ),
-        Expanded(
-          child: GestureDetector(
-            onTap: () => setState(() => _isExpenseTab = false),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: !_isExpenseTab ? Colors.blue : Colors.transparent, width: 2))),
-              child: Center(child: Text('Thu nhập', style: TextStyle(color: !_isExpenseTab ? Colors.blue : Colors.grey, fontWeight: FontWeight.bold))),
-            ),
-          ),
-        ),
+        _tabItem('Chi tiêu', _isExpenseTab, () => setState(() => _isExpenseTab = true)),
+        _tabItem('Thu nhập', !_isExpenseTab, () => setState(() => _isExpenseTab = false)),
       ],
     );
   }
 
-  Widget _buildPieChart() {
+  Widget _tabItem(String title, bool active, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: active ? Colors.blue : Colors.transparent, width: 2))),
+          child: Center(child: Text(title, style: TextStyle(color: active ? Colors.blue : Colors.grey, fontWeight: FontWeight.bold))),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPieChart(List<Map<String, dynamic>> list) {
+    if (list.isEmpty) return const SizedBox(height: 250, child: Center(child: Text("Không có dữ liệu")));
+
     return Container(
       height: 250,
       padding: const EdgeInsets.all(16),
@@ -69,24 +108,23 @@ class _AllTimeCategoryReportScreenState extends State<AllTimeCategoryReportScree
         children: [
           PieChart(
             PieChartData(
-              sectionsSpace: 0,
+              sectionsSpace: 2,
               centerSpaceRadius: 60,
-              sections: _categories.map((cat) {
+              sections: list.map((cat) {
                 return PieChartSectionData(
                   color: cat['color'],
-                  value: cat['amount'] > 0 ? cat['amount'].toDouble() : 0.1,
+                  value: cat['amount'].toDouble(),
                   title: '',
                   radius: 40,
                 );
               }).toList(),
             ),
           ),
-          // Text ở giữa
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('95,5 %', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              Text('Chi tiêu hàng ngày', style: TextStyle(fontSize: 12, color: Colors.grey.shade400)),
+              Text('${list.first['percent']}%', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text(list.first['name'], style: TextStyle(fontSize: 12, color: Colors.grey.shade400)),
             ],
           )
         ],
@@ -94,19 +132,19 @@ class _AllTimeCategoryReportScreenState extends State<AllTimeCategoryReportScree
     );
   }
 
-  Widget _buildCategoryList() {
+  Widget _buildCategoryList(List<Map<String, dynamic>> list) {
     return ListView.separated(
-      itemCount: _categories.length,
+      itemCount: list.length,
       separatorBuilder: (context, index) => const Divider(height: 1, color: Colors.white12),
       itemBuilder: (context, index) {
-        final cat = _categories[index];
+        final cat = list[index];
         return ListTile(
           leading: Icon(cat['icon'], color: cat['color'], size: 32),
           title: Text(cat['name'], style: const TextStyle(fontWeight: FontWeight.bold)),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('${cat['amount'] == 0 ? '0' : NumberFormat('#,###').format(cat['amount'])}đ', style: const TextStyle(fontSize: 16)),
+              Text('${NumberFormat('#,###').format(cat['amount'])}đ', style: const TextStyle(fontSize: 16)),
               const SizedBox(width: 8),
               SizedBox(width: 40, child: Text('${cat['percent']}%', textAlign: TextAlign.right, style: const TextStyle(color: Colors.grey, fontSize: 12))),
               const Icon(Icons.chevron_right, color: Colors.grey),
