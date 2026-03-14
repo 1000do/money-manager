@@ -16,14 +16,14 @@ final class CategoryNotifierProvider
     extends $AsyncNotifierProvider<CategoryNotifier, List<Category>> {
   CategoryNotifierProvider._()
       : super(
-    from: null,
-    argument: null,
-    retry: null,
-    name: r'categoryProvider',
-    isAutoDispose: false,
-    dependencies: null,
-    $allTransitiveDependencies: null,
-  );
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'categoryProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
 
   @override
   String debugGetCreateSourceHash() => _$categoryNotifierHash();
@@ -49,4 +49,3 @@ abstract class _$CategoryNotifier extends $AsyncNotifier<List<Category>> {
     element.handleCreate(ref, build);
   }
 }
-
