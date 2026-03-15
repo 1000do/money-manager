@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../Models/Category.dart';
 import '../DAO/CategoryDAO.dart';
+import 'account_notifier.dart';
 
 part 'Category_notifier.g.dart';
 
@@ -10,12 +11,23 @@ class CategoryNotifier extends _$CategoryNotifier {
 
   @override
   Future<List<Category>> build() async {
-    return await _categoryDAO.getAllCategories();
+    // Tạm thời fix cứng accountId là 1
+    const int currentAccountId = 1;
+    
+    // Chỉ lấy category của account này
+    return await _categoryDAO.getCategoriesByAccountId(currentAccountId);
   }
 
   Future<void> addCategory(String name, {int? iconCode}) async {
+    // Tạm thời fix cứng accountId là 1
+    const int currentAccountId = 1;
+
     final category = Category(categoryName: name, categoryIcon: iconCode);
-    await _categoryDAO.insertCategory(category);
+    final categoryId = await _categoryDAO.insertCategory(category);
+    
+    // Liên kết category mới với account hiện tại trong bảng trung gian account_categories
+    await _categoryDAO.insertAccountCategory(currentAccountId, categoryId);
+    
     ref.invalidateSelf();
     await future;
   }
@@ -26,4 +38,3 @@ class CategoryNotifier extends _$CategoryNotifier {
     await future;
   }
 }
-
