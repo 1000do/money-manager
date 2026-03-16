@@ -162,11 +162,11 @@ class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
                   TextButton(
                     onPressed: () {
                       double? val = double.tryParse(thresholdController.text);
-                      if (val == null) {
+                      if (val == null || val <= 0) {
                         ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                                 content: Text(
-                                    'Giá trị không hợp lệ, vui lòng nhập số tiền!')));
+                                    'Giá trị không hợp lệ, vui lòng nhập số tiền > 0!')));
                       } else {
                         val *= multiplier;
                         final notifier =
