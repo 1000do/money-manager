@@ -5,7 +5,6 @@ import 'package:fl_chart/fl_chart.dart';
 
 // === ĐẢM BẢO ĐÚNG PACKAGE NAME CỦA BẠN ===
 import 'package:money_manager/providers/Transaction_notifier.dart';
-import 'package:money_manager/Models/Transaction.dart';
 import 'category_detail_screen.dart';
 
 class ReportScreen extends ConsumerStatefulWidget {
