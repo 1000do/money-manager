@@ -17,12 +17,12 @@ class AccountNotifier extends _$AccountNotifier {
     final currentAccount = state.value;
     if (currentAccount == null) return;
 
-    double newBalance = isIncome 
-        ? currentAccount.balance + amount 
+    double newBalance = isIncome
+        ? currentAccount.balance + amount
         : currentAccount.balance - amount;
 
     await _accountDAO.updateBalance(currentAccount.accountId!, newBalance);
-    
+
     ref.invalidateSelf();
     await future;
   }
