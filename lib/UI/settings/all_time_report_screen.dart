@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 // === THÊM MỚI IMPORT ===
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_manager/providers/Transaction_notifier.dart';
-import 'package:money_manager/Models/Transaction.dart';
 
 // === SỬA: StatelessWidget -> ConsumerWidget ===
 class AllTimeReportScreen extends ConsumerWidget {
