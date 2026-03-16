@@ -10,7 +10,9 @@ class DatabaseHelper {
   // Nâng version lên 6 để đổi bảng budget_limit thành expense_records
   // Nâng version lên 7 để thêm cột account_id vô expense_records
   // Nâng version lên 8 để thêm expense_view
-  static const _databaseVersion = 8;
+  // Nâng version lên 9 để sửa expense_view (join categories)
+  // Nâng version lên 10 để sửa expense_view (add more columns to match with model)
+  static const _databaseVersion = 10;
 
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
@@ -40,6 +42,7 @@ class DatabaseHelper {
           await db.execute('DROP TABLE IF EXISTS budget_limit');
           await db.execute('DROP TABLE IF EXISTS expense_records');
           await db.execute('DROP TABLE IF EXISTS notifications');
+          await db.execute('DROP VIEW IF EXISTS expenses_view');
           await _onCreate(db, newVersion);
         }
       },
@@ -137,9 +140,13 @@ class DatabaseHelper {
 
     await db.execute('''
     CREATE VIEW expenses_view AS
-    SELECT transaction_id, account_id, category_id, amount, transaction_date
-    FROM transactions
+    SELECT t.transaction_id, t.account_id, t.category_id, t.transaction_type,
+    t.amount, t.note, t.transaction_date, c.category_name, c.category_icon
+    FROM transactions t
+    JOIN categories c 
+    ON t.category_id = c.category_id
     WHERE transaction_type = 'expense';
     ''');
+
   }
 }

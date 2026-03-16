@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../Models/Category.dart';
 import '../../Models/Transaction.dart';
 import '../../providers/Category_notifier.dart';
 import '../../providers/Transaction_notifier.dart';

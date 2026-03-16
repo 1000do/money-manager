@@ -46,4 +46,23 @@ class TransactionDAO {
     ''', [accountId]);
     return List.generate(maps.length, (i) => Transaction.fromMap(maps[i]));
   }
+
+  Future<List<Transaction>> getExpenseTransactionsByDateRange(int accountId, DateTime startDate,DateTime endDate) async {
+    final db = await _dbHelper.database;
+
+    final maps = await db.query('expenses_view',
+      where: 'account_id = ? AND transaction_date BETWEEN ? AND ?',
+      whereArgs: [accountId,
+        startDate.toIso8601String().split('T')[0],
+        endDate.toIso8601String().split('T')[0]
+      ],
+      orderBy: 'transaction_date ASC'
+    );
+
+    // return maps.map((expense) => Transaction.fromMap(expense)).toList();
+    return List.generate(maps.length, (i) => Transaction.fromMap(maps[i]));
+
+  }
+
+
 }
