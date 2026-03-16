@@ -5,6 +5,7 @@ import '../../Models/Category.dart';
 import '../../Models/Transaction.dart';
 import '../../providers/Category_notifier.dart';
 import '../../providers/Transaction_notifier.dart';
+import '../../providers/account_notifier.dart';
 
 class TransactionForm extends ConsumerStatefulWidget {
   final bool isIncome;
@@ -60,9 +61,18 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
       return;
     }
 
+    // Lấy account hiện tại từ session
+    final account = ref.read(accountProvider).value;
+    if (account == null || account.accountId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lỗi: Không tìm thấy thông tin tài khoản')),
+      );
+      return;
+    }
+
     final transaction = Transaction(
       transactionId: widget.isEditMode ? widget.initialTransaction!.transactionId : null,
-      accountId: 1, // Default account
+      accountId: account.accountId!, // Sử dụng ID từ session thay vì fix cứng số 1
       categoryId: selectedCategoryId!,
       transactionType: _isIncome ? 'income' : 'expense',
       amount: amount,

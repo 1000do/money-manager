@@ -4,13 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 class DatabaseHelper {
   static const _databaseName = 'expense_management.db';
-  // Nâng version lên 3 để thêm bảng trung gian account_categories
-  // Nâng version lên 4 để thêm bảng budget_limit, notifications
-  // Nâng version lên 5 để thêm sửa bảng budget_limit, notifications
-  // Nâng version lên 6 để đổi bảng budget_limit thành expense_records
-  // Nâng version lên 7 để thêm cột account_id vô expense_records
-  // Nâng version lên 8 để thêm expense_view
-  static const _databaseVersion = 8;
+  static const _databaseVersion = 9; // Incremented version to add email and balance to accounts
 
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
@@ -40,6 +34,7 @@ class DatabaseHelper {
           await db.execute('DROP TABLE IF EXISTS budget_limit');
           await db.execute('DROP TABLE IF EXISTS expense_records');
           await db.execute('DROP TABLE IF EXISTS notifications');
+          await db.execute('DROP VIEW IF EXISTS expenses_view');
           await _onCreate(db, newVersion);
         }
       },
@@ -54,6 +49,8 @@ class DatabaseHelper {
       phone TEXT NOT NULL UNIQUE,
       password TEXT NOT NULL,
       name TEXT,
+      email TEXT NOT NULL,
+      balance REAL DEFAULT 0,
       created_date TEXT,
       status INTEGER DEFAULT 1
     )

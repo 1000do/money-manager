@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'UI/main_navigation.dart';
-
+import 'UI/authentication/login_screen.dart';
+import 'providers/account_notifier.dart';
 
 void main() async {
   // Binding - Bảo đảm app phải được bind (LocalStorage) +
   // sqli cũng cần ensure binding
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    ProviderScope(
-      child: const MyApp(),
+    const ProviderScope(
+      child: MyApp(),
     ),
   ); // riverpod
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Theo dõi trạng thái tài khoản để quyết định màn hình bắt đầu
+    final accountAsync = ref.watch(accountProvider);
+
     return MaterialApp(
       title: 'Quản lí thu chi',
       debugShowCheckedModeBanner: false,
@@ -36,7 +40,12 @@ class MyApp extends StatelessWidget {
           ),
         useMaterial3: true,
       ),
-      home: const MainNavigation(),
+      // Kiểm tra trạng thái đăng nhập: nếu chưa có account thì vào LoginScreen
+      home: accountAsync.when(
+        data: (account) => account == null ? const LoginScreen() : const MainNavigation(),
+        loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        error: (err, stack) => Scaffold(body: Center(child: Text('Lỗi: $err'))),
+      ),
     );
   }
 }
