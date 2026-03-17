@@ -11,22 +11,27 @@ class CategoryNotifier extends _$CategoryNotifier {
 
   @override
   Future<List<Category>> build() async {
-    // Tạm thời fix cứng accountId là 1
-    const int currentAccountId = 1;
+    // Lắng nghe accountProvider để lấy ID người dùng hiện tại
+    final account = ref.watch(accountProvider).value;
     
-    // Chỉ lấy category của account này
-    return await _categoryDAO.getCategoriesByAccountId(currentAccountId);
+    // Nếu có người dùng đăng nhập, lấy danh mục của người đó
+    if (account != null && account.accountId != null) {
+      return await _categoryDAO.getCategoriesByAccountId(account.accountId!);
+    }
+    
+    // Nếu chưa đăng nhập, trả về danh sách rỗng
+    return [];
   }
 
   Future<void> addCategory(String name, {int? iconCode}) async {
-    // Tạm thời fix cứng accountId là 1
-    const int currentAccountId = 1;
+    final account = ref.read(accountProvider).value;
+    if (account == null || account.accountId == null) return;
 
     final category = Category(categoryName: name, categoryIcon: iconCode);
     final categoryId = await _categoryDAO.insertCategory(category);
     
     // Liên kết category mới với account hiện tại trong bảng trung gian account_categories
-    await _categoryDAO.insertAccountCategory(currentAccountId, categoryId);
+    await _categoryDAO.insertAccountCategory(account.accountId!, categoryId);
     
     ref.invalidateSelf();
     await future;

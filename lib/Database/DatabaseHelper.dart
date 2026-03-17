@@ -165,13 +165,9 @@ class DatabaseHelper {
 
     await db.execute('''
     CREATE VIEW expenses_view AS
-    SELECT t.transaction_id, t.account_id, t.category_id, t.transaction_type,
-    t.amount, t.note, t.transaction_date, c.category_name, c.category_icon
-    FROM transactions t
-    JOIN categories c 
-    ON t.category_id = c.category_id
+    SELECT transaction_id, account_id, category_id, amount, transaction_date
+    FROM transactions
     WHERE transaction_type = 'expense';
     ''');
-
   }
 }
