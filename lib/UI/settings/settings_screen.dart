@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_manager/UI/settings/expense_record_screen.dart';
 import 'package:money_manager/UI/settings/yearly_category_report_screen.dart';
 import 'package:money_manager/UI/settings/yearly_report_screen.dart';
-
+import '../../providers/account_notifier.dart';
+import '../authentication/login_screen.dart';
 import 'all_time_category_report_screen.dart';
 import 'all_time_report_screen.dart';
 import 'basic_settings_screen.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Khác'),
@@ -128,12 +130,12 @@ class SettingsScreen extends StatelessWidget {
               iconColor: Colors.redAccent,
               textColor: Colors.redAccent,
               onTap: () {
-                _showLogoutDialog(context);
+                _showLogoutDialog(context, ref);
               },
             ),
           ]),
 
-          const SizedBox(height: 32), // Khoảng trống dưới cùng
+          const SizedBox(height: 32),
         ],
       ),
     );
@@ -142,7 +144,7 @@ class SettingsScreen extends StatelessWidget {
   // Widget hỗ trợ tạo khung nền xám cho các nhóm menu
   Widget _buildSection(List<Widget> children) {
     return Container(
-      color: const Color(0xFF1E1E1E), // Màu nền giống AppBar
+      color: const Color(0xFF1E1E1E),
       child: Column(
         children: children,
       ),
@@ -189,12 +191,18 @@ class SettingsScreen extends StatelessWidget {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-            onPressed: () {
-              // Xử lý logic đăng xuất (Riverpod/SharedPreferences) ở đây
+            onPressed: () async {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Đã đăng xuất')),
-              );
+              // 1. Thực hiện Logout
+              await ref.read(accountProvider.notifier).logout();
+
+              // 2. Xóa stack và quay về màn hình Login
+              if (context.mounted) {
+                Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                  (route) => false,
+                );
+              }
             },
             child: const Text('Đăng xuất', style: TextStyle(color: Colors.white)),
           ),

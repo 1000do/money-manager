@@ -4,15 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 class DatabaseHelper {
   static const _databaseName = 'expense_management.db';
-  // Nâng version lên 3 để thêm bảng trung gian account_categories
-  // Nâng version lên 4 để thêm bảng budget_limit, notifications
-  // Nâng version lên 5 để thêm sửa bảng budget_limit, notifications
-  // Nâng version lên 6 để đổi bảng budget_limit thành expense_records
-  // Nâng version lên 7 để thêm cột account_id vô expense_records
-  // Nâng version lên 8 để thêm expense_view
-  // Nâng version lên 9 để sửa expense_view (join categories)
-  // Nâng version lên 10 để sửa expense_view (add more columns to match with model)
-  static const _databaseVersion = 10;
+  static const _databaseVersion = 9; // Incremented version to add email and balance to accounts
 
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
@@ -57,6 +49,8 @@ class DatabaseHelper {
       phone TEXT NOT NULL UNIQUE,
       password TEXT NOT NULL,
       name TEXT,
+      email TEXT NOT NULL,
+      balance REAL DEFAULT 0,
       created_date TEXT,
       status INTEGER DEFAULT 1
     )
@@ -140,13 +134,9 @@ class DatabaseHelper {
 
     await db.execute('''
     CREATE VIEW expenses_view AS
-    SELECT t.transaction_id, t.account_id, t.category_id, t.transaction_type,
-    t.amount, t.note, t.transaction_date, c.category_name, c.category_icon
-    FROM transactions t
-    JOIN categories c 
-    ON t.category_id = c.category_id
+    SELECT transaction_id, account_id, category_id, amount, transaction_date
+    FROM transactions
     WHERE transaction_type = 'expense';
     ''');
-
   }
 }

@@ -11,29 +11,50 @@ class TransactionNotifier extends _$TransactionNotifier {
 
   @override
   Future<List<Transaction>> build() async {
-    return await _transactionDAO.getAllTransactions();
+    // Lắng nghe accountProvider để lấy thông tin người dùng đang đăng nhập
+    final account = ref.watch(accountProvider).value;
+    
+    // Nếu có người dùng đăng nhập, lấy giao dịch của người đó. Nếu không, trả về danh sách rỗng.
+    if (account != null && account.accountId != null) {
+      return await _transactionDAO.getTransactionsByAccount(account.accountId!);
+    }
+    return [];
   }
 
   Future<void> addTransaction(Transaction transaction) async {
-    await _transactionDAO.insertTransaction(transaction);
-    // Cập nhật số dư tài khoản
-    await ref.read(accountProvider.notifier).updateBalance(
-      transaction.amount, 
-      transaction.transactionType == 'income'
+    final account = ref.read(accountProvider).value;
+    if (account == null || account.accountId == null) return;
+
+    // Tự động gán accountId từ session hiện tại vào giao dịch mới
+    final txWithAccount = Transaction(
+      accountId: account.accountId!,
+      categoryId: transaction.categoryId,
+      transactionType: transaction.transactionType,
+      amount: transaction.amount,
+      note: transaction.note,
+      transactionDate: transaction.transactionDate,
     );
+
+    await _transactionDAO.insertTransaction(txWithAccount);
+    
+    // Cập nhật số dư tài khoản thông qua accountProvider (giữ nguyên logic cũ của bạn)
+    await ref.read(accountProvider.notifier).updateBalance(
+      txWithAccount.amount, 
+      txWithAccount.transactionType == 'income'
+    );
+    
     ref.invalidateSelf();
     await future;
   }
 
   Future<void> updateTransaction(Transaction transaction) async {
-    // Để đơn giản, ta lấy transaction cũ để hoàn tác số dư trước khi cập nhật
     final transactions = await future;
     final oldTx = transactions.firstWhere((t) => t.transactionId == transaction.transactionId);
     
     // Hoàn tác số dư cũ
     await ref.read(accountProvider.notifier).updateBalance(
       oldTx.amount, 
-      oldTx.transactionType != 'income' // Đảo ngược logic để hoàn tác
+      oldTx.transactionType != 'income'
     );
 
     await _transactionDAO.updateTransaction(transaction);

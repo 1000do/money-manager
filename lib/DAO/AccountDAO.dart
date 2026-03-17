@@ -26,4 +26,32 @@ class AccountDAO {
       whereArgs: [accountId],
     );
   }
+
+  Future<int> register(Account account) async {
+    final db = await _dbHelper.database;
+    return await db.insert('accounts', account.toJson());
+  }
+
+  Future<Account?> login(String phone, String password) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'accounts',
+      where: 'phone = ? AND password = ?',
+      whereArgs: [phone, password],
+    );
+    if (maps.isNotEmpty) {
+      return Account.fromJson(maps.first);
+    }
+    return null;
+  }
+
+  Future<bool> isPhoneExists(String phone) async {
+    final db = await _dbHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'accounts',
+      where: 'phone = ?',
+      whereArgs: [phone],
+    );
+    return maps.isNotEmpty;
+  }
 }
