@@ -15,6 +15,7 @@ class DatabaseHelper {
   // Nâng version lên 11 để tạo defaultAccount và nối account_categories
   // Nâng version lên 12 để thêm cột balance vô accounts
   // Nâng version lên 13 để cho balance âm đc
+  // Nâng version lên 14 để thêm cột email vô accounts
   static const _databaseVersion = 13;
 
   DatabaseHelper._privateConstructor();
@@ -60,6 +61,7 @@ class DatabaseHelper {
       phone TEXT NOT NULL UNIQUE,
       password TEXT NOT NULL,
       name TEXT,
+      email TEXT NOT NULL,
       balance REAL NOT NULL DEFAULT 0,
       created_date TEXT,
       status INTEGER DEFAULT 1
@@ -72,6 +74,7 @@ class DatabaseHelper {
       'phone': '0123456789',
       'password':'123456',
       'name':'admin',
+      'email': 'admin@systemmail.com',
       'balance': 0.0,
       'created_date':'2026-01-01',
       'status': 1

@@ -3,6 +3,7 @@ class Account {
   final String phone;
   final String password;
   final String? name;
+  final String email;
   final double balance;
   final String? createdDate;
   final int status;
@@ -12,6 +13,7 @@ class Account {
     required this.phone,
     required this.password,
     this.name,
+    required this.email,
     required this.balance,
     this.createdDate,
     this.status = 1,
@@ -23,6 +25,7 @@ class Account {
       'phone': phone,
       'password': password,
       'name': name,
+      'email': email,
       'balance': balance,
       'created_date': createdDate,
       'status': status,
@@ -35,6 +38,7 @@ class Account {
       phone: json['phone'] as String,
       password: json['password'] as String,
       name: json['name'] as String?,
+      email: json['email'] as String? ?? '',
       balance: (json['balance'] as num?)?.toDouble() ?? 0.0,
       createdDate: json['created_date'] as String?,
       status: json['status'] as int? ?? 1,
