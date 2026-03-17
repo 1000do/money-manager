@@ -16,7 +16,7 @@ class DatabaseHelper {
   // Nâng version lên 12 để thêm cột balance vô accounts
   // Nâng version lên 13 để cho balance âm đc
   // Nâng version lên 14 để thêm cột email vô accounts
-  static const _databaseVersion = 13;
+  static const _databaseVersion = 14;
 
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
