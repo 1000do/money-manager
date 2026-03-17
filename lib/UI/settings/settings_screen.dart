@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:money_manager/UI/settings/expense_record_screen.dart';
 import 'package:money_manager/UI/settings/yearly_category_report_screen.dart';
 import 'package:money_manager/UI/settings/yearly_report_screen.dart';
 import '../../providers/account_notifier.dart';
@@ -42,6 +43,14 @@ class SettingsScreen extends ConsumerWidget {
               title: 'Thay đổi màu chủ đề',
               trailingText: 'Monotone Black',
               onTap: () {},
+            ),
+            const Divider(height: 1, color: Colors.white12),
+            _buildMenuItem(
+              icon: Icons.warning_amber,
+              title: 'Đặt hạn mức chi tiêu',
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => const ExpenseRecordScreen()));
+              },
             ),
           ]),
 
