@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:money_manager/Models/ExpenseRecord.dart';
 import 'package:money_manager/providers/Expense_Record_notifier.dart';
+import 'package:money_manager/providers/notification_notifier.dart';
 
 class ExpenseSettingsScreen extends ConsumerStatefulWidget {
   const ExpenseSettingsScreen({super.key});
@@ -14,7 +15,7 @@ class ExpenseSettingsScreen extends ConsumerStatefulWidget {
 
 class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
   final thresholdController = TextEditingController();
-
+  int notiLevel = -1;
   @override void dispose() {
     // TODO: implement dispose
     super.dispose();
@@ -24,7 +25,6 @@ class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final expenseAsync = ref.watch(expenseRecordProvider);
-
     return Scaffold(
       appBar: AppBar(title: const Text('Thiết lập hạn mức chi tiêu')),
       body: expenseAsync.when(
@@ -32,6 +32,9 @@ class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
           final record = data['expense_record'] as ExpenseRecord?;
           if (record == null)
             return const Center(child: Text("No record found"));
+
+          ref.read(notificationProvider.notifier).checkAndFire(
+                context, notiLevel: notiLevel);
 
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -48,9 +51,14 @@ class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
               SwitchListTile(
                 title: const Text("Cảnh báo chi tiêu"),
                 value: record.warningToggle,
-                onChanged: (_) => ref
+                onChanged: (_) {
+                  notiLevel = 1;
+                  ref
                     .read(expenseRecordProvider.notifier)
-                    .toggleExpenseWarning(record),
+                    .toggleExpenseWarning(record);
+
+                }
+
               ),
               ListTile(
                 title: const Text('Đặt mức cảnh báo'),
@@ -65,9 +73,12 @@ class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
               SwitchListTile(
                 title: const Text("Báo động chi tiêu"),
                 value: record.limitToggle,
-                onChanged: (_) => ref
+                onChanged: (_) {
+                  notiLevel = 2;
+                  ref
                     .read(expenseRecordProvider.notifier)
-                    .toggleExpenseLimit(record),
+                    .toggleExpenseLimit(record);
+              }
               ),
               ListTile(
                 title: const Text("Đặt mức báo động"),
@@ -79,10 +90,13 @@ class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
               ),
             ],
           );
+
+
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) => Text('Lỗi: $e'),
       ),
+
     );
   }
 
@@ -103,6 +117,7 @@ class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
         actions: [
           TextButton(
             onPressed: () {
+              notiLevel = 0;
               ref
                   .read(expenseRecordProvider.notifier)
                   .setResetDay(record, selectedDay);
@@ -161,12 +176,13 @@ class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
                       child: Text('Hủy')),
                   TextButton(
                     onPressed: () {
+                      notiLevel = isLimit ? 2 : 1;
                       double? val = double.tryParse(thresholdController.text);
-                      if (val == null) {
+                      if (val == null || val <= 0) {
                         ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                                 content: Text(
-                                    'Giá trị không hợp lệ, vui lòng nhập số tiền!')));
+                                    'Giá trị không hợp lệ, vui lòng nhập số tiền > 0!')));
                       } else {
                         val *= multiplier;
                         final notifier =

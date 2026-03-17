@@ -105,7 +105,7 @@ class ExpenseDetailsScreen extends ConsumerWidget {
                               style: const TextStyle(color: Colors.red, fontSize: 10, fontWeight: FontWeight.bold),
                             ),
                           ),
-                        if (record.warningToggle)
+                        if (record.warningToggle && (record.warningAmount ?? 0) < (record.limitAmount ?? 0))
                           HorizontalLine(
                             y: record.warningAmount ?? 0,
                             color: Colors.orange.withValues(alpha:0.8),
@@ -178,35 +178,9 @@ class ExpenseDetailsScreen extends ConsumerWidget {
       children: [
         Text(
           '${_formatDate(record.startDate)} - ${_formatDate(record.endDate)}',
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
         ),
-        // // Period Selection "Dropdown" (UI only for now as per description)
-        // InkWell(
-        //   onTap: () {
-        //     // TODO: Implement actual period switching logic in the Notifier
-        //     ScaffoldMessenger.of(context).showSnackBar(
-        //       const SnackBar(content: Text("Tính năng chuyển chu kỳ đang phát triển")),
-        //     );
-        //   },
-        //   child: Container(
-        //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        //     decoration: BoxDecoration(
-        //       border: Border.all(color: Colors.grey.shade300),
-        //       borderRadius: BorderRadius.circular(8),
-        //     ),
-        //     child: Row(
-        //       children: [
-        //         const Icon(Icons.calendar_month, size: 18, color: Colors.blue),
-        //         const SizedBox(width: 8),
-        //         Text(
-        //           '${_formatDate(record.startDate)} - ${_formatDate(record.endDate)}',
-        //           style: const TextStyle(fontWeight: FontWeight.w600),
-        //         ),
-        //         const Icon(Icons.arrow_drop_down),
-        //       ],
-        //     ),
-        //   ),
-        // ),
+
         // Quick Settings Icon
         IconButton(
           icon: const Icon(Icons.settings_outlined, color: Colors.white),
