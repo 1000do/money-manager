@@ -12,7 +12,10 @@ class DatabaseHelper {
   // Nâng version lên 8 để thêm expense_view
   // Nâng version lên 9 để sửa expense_view (join categories)
   // Nâng version lên 10 để sửa expense_view (add more columns to match with model)
-  static const _databaseVersion = 10;
+  // Nâng version lên 11 để tạo defaultAccount và nối account_categories
+  // Nâng version lên 12 để thêm cột balance vô accounts
+  // Nâng version lên 13 để cho balance âm đc
+  static const _databaseVersion = 13;
 
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
@@ -57,10 +60,24 @@ class DatabaseHelper {
       phone TEXT NOT NULL UNIQUE,
       password TEXT NOT NULL,
       name TEXT,
+      balance REAL NOT NULL DEFAULT 0,
       created_date TEXT,
       status INTEGER DEFAULT 1
     )
     ''');
+
+    final Map<String,dynamic> defaultAccount =
+    {
+      'account_id' : 1,
+      'phone': '0123456789',
+      'password':'123456',
+      'name':'admin',
+      'balance': 0.0,
+      'created_date':'2026-01-01',
+      'status': 1
+    };
+
+    int accountId = await db.insert('accounts', defaultAccount);
 
     // 2. Bảng CATEGORY (Chứa thông tin gốc của danh mục)
     await db.execute('''
@@ -93,7 +110,12 @@ class DatabaseHelper {
     ];
 
     for (var cat in defaultCategories) {
-      await db.insert('categories', cat);
+      int catId = await db.insert('categories', cat);
+      // ADD THIS: Link to account 1 immediately so they show up in the UI
+      await db.insert('account_categories', {
+        'account_id': accountId,
+        'category_id': catId,
+      });
     }
 
     // 4. Bảng TRANSACTIONS
