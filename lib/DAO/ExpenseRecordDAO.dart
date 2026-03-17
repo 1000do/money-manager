@@ -29,16 +29,24 @@ class ExpenseRecordDAO {
     final db = await _dbHelper.database;
 
     try {
-      final rowsAffected = await db.insert(
+      final recordId = await db.insert(
           'expense_records',
           expenseRecord.toJson()
       );
 
-      if (rowsAffected > 0) {
-        return expenseRecord;
+      if (recordId > 0) {
+        return ExpenseRecord(
+            recordId: recordId,
+            accountId: expenseRecord.accountId,
+            warningAmount: expenseRecord.warningAmount,
+            limitAmount: expenseRecord.limitAmount,
+            startDate: expenseRecord.startDate,
+            endDate: expenseRecord.endDate,
+            warningToggle: expenseRecord.warningToggle,
+            limitToggle: expenseRecord.limitToggle);
       }
 
-      print('Fail to perform insertExpenseRecord, rowsAffected: $rowsAffected');
+      print('Fail to perform insertExpenseRecord');
     }
     catch(e){
       print('An error occurred during insertExpenseRecord: $e');
