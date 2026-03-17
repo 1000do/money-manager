@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:money_manager/UI/settings/expense_record_screen.dart';
 import 'package:money_manager/UI/settings/yearly_category_report_screen.dart';
 import 'package:money_manager/UI/settings/yearly_report_screen.dart';
 import '../../providers/account_notifier.dart';
@@ -28,7 +27,7 @@ class SettingsScreen extends ConsumerWidget {
               icon: Icons.settings,
               title: 'Cài đặt cơ bản',
               onTap: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const BasicSettingsScreen()));
+                Navigator.push(context, MaterialPageRoute(builder: (context) => const BasicSettingsScreen()));
               },
             ),
             const Divider(height: 1, color: Colors.white12),
@@ -43,14 +42,6 @@ class SettingsScreen extends ConsumerWidget {
               title: 'Thay đổi màu chủ đề',
               trailingText: 'Monotone Black',
               onTap: () {},
-            ),
-            const Divider(height: 1, color: Colors.white12),
-            _buildMenuItem(
-              icon: Icons.warning_amber,
-              title: 'Đặt hạn mức chi tiêu',
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const ExpenseRecordScreen()));
-              },
             ),
           ]),
 
@@ -123,7 +114,6 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () {},
             ),
             const Divider(height: 1, color: Colors.white12),
-            // Nút Đăng xuất màu đỏ
             _buildMenuItem(
               icon: Icons.logout,
               title: 'Đăng xuất',
@@ -141,7 +131,6 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  // Widget hỗ trợ tạo khung nền xám cho các nhóm menu
   Widget _buildSection(List<Widget> children) {
     return Container(
       color: const Color(0xFF1E1E1E),
@@ -151,7 +140,6 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  // Widget hỗ trợ tạo từng dòng menu
   Widget _buildMenuItem({
     required IconData icon,
     required String title,
@@ -176,8 +164,7 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  // Dialog xác nhận Đăng xuất
-  void _showLogoutDialog(BuildContext context) {
+  void _showLogoutDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -200,7 +187,7 @@ class SettingsScreen extends ConsumerWidget {
               if (context.mounted) {
                 Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (context) => const LoginScreen()),
-                  (route) => false,
+                      (route) => false,
                 );
               }
             },
