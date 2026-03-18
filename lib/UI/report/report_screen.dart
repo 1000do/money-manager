@@ -6,6 +6,8 @@ import 'package:fl_chart/fl_chart.dart';
 // === ĐẢM BẢO ĐÚNG PACKAGE NAME CỦA BẠN ===
 import 'package:money_manager/providers/Transaction_notifier.dart';
 import 'category_detail_screen.dart';
+import 'package:money_manager/services/export_service.dart';
+import 'package:money_manager/Models/Transaction.dart'; // Đảm bảo đã import model
 
 class ReportScreen extends ConsumerStatefulWidget {
   const ReportScreen({super.key});
@@ -77,11 +79,44 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
       appBar: AppBar(
         title: const Text('Báo cáo'),
         actions: [
+          // Nút xuất file CSV dựa trên dữ liệu đang hiển thị
+          transactionsAsync.when(
+            data: (allTransactions) {
+              return IconButton(
+                icon: const Icon(Icons.output),
+                onPressed: () async {
+                  // Tái sử dụng logic lọc giống hệt như bên dưới UI
+                  final toExport = allTransactions.where((t) {
+                    if (t.transactionDate == null) return false;
+                    final date = DateTime.parse(t.transactionDate!);
+                    if (_isCustomRange && _selectedDateRange != null) {
+                      final start = DateTime(_selectedDateRange!.start.year, _selectedDateRange!.start.month, _selectedDateRange!.start.day);
+                      final end = DateTime(_selectedDateRange!.end.year, _selectedDateRange!.end.month, _selectedDateRange!.end.day, 23, 59, 59);
+                      return date.isAfter(start.subtract(const Duration(seconds: 1))) && date.isBefore(end);
+                    }
+                    return date.month == _focusedMonth.month && date.year == _focusedMonth.year;
+                  }).toList();
+
+                  if (toExport.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Không có dữ liệu để xuất")));
+                    return;
+                  }
+
+                  await ExportService().exportTransactionsToCsv(
+                      toExport,
+                      _isCustomRange ? "bao_cao_tuy_chon" : "bao_cao_thang_${_focusedMonth.month}_${_focusedMonth.year}"
+                  );
+                },
+              );
+            },
+            loading: () => const SizedBox(),
+            error: (_, __) => const SizedBox(),
+          ),
+
           if (_isCustomRange)
             IconButton(
               icon: const Icon(Icons.refresh, color: Colors.orangeAccent),
               onPressed: _resetToCurrentMonth,
-              tooltip: "Quay lại tháng này",
             ),
           IconButton(
             icon: const Icon(Icons.calendar_month),
