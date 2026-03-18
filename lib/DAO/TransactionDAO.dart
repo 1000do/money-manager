@@ -63,6 +63,16 @@ class TransactionDAO {
     return List.generate(maps.length, (i) => Transaction.fromMap(maps[i]));
 
   }
+  // Hàm lấy dữ liệu để xuất file CSV
+  Future<List<Map<String, dynamic>>> getAllTransactionsForExport() async {
+    final db = await _dbHelper.database;
+    return await db.rawQuery('''
+      SELECT t.transaction_date, c.category_name, t.transaction_type, t.amount, t.note
+      FROM transactions t
+      JOIN categories c ON t.category_id = c.category_id
+      ORDER BY t.transaction_date DESC
+    ''');
+  }
 
 
 }
