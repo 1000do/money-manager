@@ -17,7 +17,7 @@ class ExpenseRecordNotifier extends _$ExpenseRecordNotifier {
 
   @override
   Future<Map<String, dynamic>> build() async {
-    final account = ref.watch(accountProvider).value;
+    final account = await ref.watch(accountProvider.future);
     final accountId = account?.accountId;
     if (accountId == null) return {};
 
@@ -25,10 +25,10 @@ class ExpenseRecordNotifier extends _$ExpenseRecordNotifier {
 
     final now = DateTime.now();
 
-    var resetDay = prefs.getInt('reset_day');
+    var resetDay = prefs.getInt('reset_day_$accountId');
     if (resetDay == null) {
       resetDay = now.day;
-      await saveResetDay(resetDay);
+      await saveResetDay(resetDay,accountId);
     }
 
     final resetCycle = _calculateCycle(now, resetDay);
@@ -60,7 +60,7 @@ class ExpenseRecordNotifier extends _$ExpenseRecordNotifier {
 
   Future<ExpenseRecord?> createExpenseRecord(
       DateTime startDate, DateTime endDate) async {
-    final account = ref.watch(accountProvider).value;
+    final account = await ref.read(accountProvider.future);
     final accountId = account?.accountId;
     if (accountId == null) return null;
 
@@ -76,14 +76,14 @@ class ExpenseRecordNotifier extends _$ExpenseRecordNotifier {
     return await _expenseRecordDAO.insertExpenseRecord(record);
   }
 
-  Future<bool> saveResetDay(int resetDay) async {
+  Future<bool> saveResetDay(int resetDay, int accountId) async {
     final prefs = ref.read(sharedPreferencesProvider);
-    return await prefs.setInt('reset_day', resetDay);
+    return await prefs.setInt('reset_day_$accountId', resetDay);
   }
 
   Future<void> setResetDay(ExpenseRecord expenseRecord, int resetDay) async {
     //save to local_storage
-    await saveResetDay(resetDay);
+    await saveResetDay(resetDay,expenseRecord.accountId);
 
     final json = expenseRecord.toJson();
     final resetCycle = _calculateCycle(DateTime.now(), resetDay);
