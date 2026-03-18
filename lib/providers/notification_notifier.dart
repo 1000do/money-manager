@@ -17,7 +17,7 @@ class NotificationNotifier extends _$NotificationNotifier{
   final notificationDAO = NotificationDAO.instance;
 
   @override
-  void build() => null; // We use this purely for logic
+  void build() {} // We use this purely for logic
 
   Future<void> checkAndFire(BuildContext context, {int notiLevel = 0}) async {
     // 1. Get current data from ExpenseRecordProvider
