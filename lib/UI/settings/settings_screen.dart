@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_manager/UI/settings/expense_record_screen.dart';
+import 'package:money_manager/UI/settings/storage_management_screen.dart';
 import 'package:money_manager/UI/settings/yearly_category_report_screen.dart';
 import 'package:money_manager/UI/settings/yearly_report_screen.dart';
 import '../../providers/account_notifier.dart';
@@ -24,26 +25,9 @@ class SettingsScreen extends ConsumerWidget {
 
           // --- Khối 1: Cài đặt & Premium ---
           _buildSection([
-            _buildMenuItem(
-              icon: Icons.settings,
-              title: 'Cài đặt cơ bản',
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const BasicSettingsScreen()));
-              },
-            ),
-            const Divider(height: 1, color: Colors.white12),
-            _buildMenuItem(
-              icon: Icons.star_border,
-              title: 'Dịch vụ Premium (Không có quảng cáo, v.v.)',
-              onTap: () {},
-            ),
-            const Divider(height: 1, color: Colors.white12),
-            _buildMenuItem(
-              icon: Icons.color_lens_outlined,
-              title: 'Thay đổi màu chủ đề',
-              trailingText: 'Monotone Black',
-              onTap: () {},
-            ),
+
+
+
             const Divider(height: 1, color: Colors.white12),
             _buildMenuItem(
               icon: Icons.warning_amber,
@@ -54,7 +38,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ]),
 
-          const SizedBox(height: 16),
+
 
           // --- Khối 2: 4 loại Báo cáo ---
           _buildSection([
@@ -90,24 +74,21 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
           ]),
-          const SizedBox(height: 16),
+
 
           // --- Khối 3: Dữ liệu & Hệ thống ---
           _buildSection([
             _buildMenuItem(
               icon: Icons.file_download_outlined,
-              title: 'Đầu ra dữ liệu',
-              onTap: () {},
+              title: 'Quản lý sao lưu',
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => const StorageManagementScreen()));
+              },
             ),
-            const Divider(height: 1, color: Colors.white12),
-            _buildMenuItem(
-              icon: Icons.save_alt,
-              title: 'Sao lưu dữ liệu',
-              onTap: () {},
-            ),
+
           ]),
 
-          const SizedBox(height: 16),
+
 
           // --- Khối 4: Trợ giúp & Đăng xuất ---
           _buildSection([
@@ -134,7 +115,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ]),
 
-          const SizedBox(height: 32),
+
         ],
       ),
     );

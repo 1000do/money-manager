@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:share_plus/share_plus.dart';
 
 // === ĐẢM BẢO ĐÚNG PACKAGE NAME CỦA BẠN ===
 import 'package:money_manager/providers/Transaction_notifier.dart';
 import 'category_detail_screen.dart';
 import 'package:money_manager/services/export_service.dart';
-import 'package:money_manager/Models/Transaction.dart'; // Đảm bảo đã import model
 
 class ReportScreen extends ConsumerStatefulWidget {
   const ReportScreen({super.key});
@@ -41,7 +41,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
             colorScheme: const ColorScheme.dark(
               primary: Colors.blueAccent,
               onPrimary: Colors.white,
-              surface: Color(0xFF1E1E1E),
+              surface: const Color(0xFF1E1E1E),
               onSurface: Colors.white,
             ),
             textButtonTheme: TextButtonThemeData(
@@ -85,16 +85,20 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
               return IconButton(
                 icon: const Icon(Icons.output),
                 onPressed: () async {
-                  // Tái sử dụng logic lọc giống hệt như bên dưới UI
+                  // Logic lọc dữ liệu để xuất
                   final toExport = allTransactions.where((t) {
                     if (t.transactionDate == null) return false;
-                    final date = DateTime.parse(t.transactionDate!);
-                    if (_isCustomRange && _selectedDateRange != null) {
-                      final start = DateTime(_selectedDateRange!.start.year, _selectedDateRange!.start.month, _selectedDateRange!.start.day);
-                      final end = DateTime(_selectedDateRange!.end.year, _selectedDateRange!.end.month, _selectedDateRange!.end.day, 23, 59, 59);
-                      return date.isAfter(start.subtract(const Duration(seconds: 1))) && date.isBefore(end);
+                    try {
+                      final date = DateTime.parse(t.transactionDate!);
+                      if (_isCustomRange && _selectedDateRange != null) {
+                        final start = DateTime(_selectedDateRange!.start.year, _selectedDateRange!.start.month, _selectedDateRange!.start.day);
+                        final end = DateTime(_selectedDateRange!.end.year, _selectedDateRange!.end.month, _selectedDateRange!.end.day, 23, 59, 59);
+                        return date.isAfter(start.subtract(const Duration(seconds: 1))) && date.isBefore(end);
+                      }
+                      return date.month == _focusedMonth.month && date.year == _focusedMonth.year;
+                    } catch (_) {
+                      return false;
                     }
-                    return date.month == _focusedMonth.month && date.year == _focusedMonth.year;
                   }).toList();
 
                   if (toExport.isEmpty) {
@@ -102,10 +106,29 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                     return;
                   }
 
-                  await ExportService().exportTransactionsToCsv(
+                  // Gọi hàm xuất file và nhận kết quả
+                  final result = await ExportService().exportTransactionsToCsv(
                       toExport,
                       _isCustomRange ? "bao_cao_tuy_chon" : "bao_cao_thang_${_focusedMonth.month}_${_focusedMonth.year}"
                   );
+
+                  // HIỂN THỊ POPUP THÔNG BÁO (Hiện cho đến khi bấm X)
+                  if (result.status == ShareResultStatus.success) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Lưu thành công qua: ${result.raw}"),
+                        backgroundColor: Colors.green,
+                        duration: const Duration(days: 1), // Giữ popup đứng yên
+                        action: SnackBarAction(
+                          label: 'X',
+                          textColor: Colors.white,
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                          },
+                        ),
+                      ),
+                    );
+                  }
                 },
               );
             },
@@ -134,12 +157,10 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
             try {
               final date = DateTime.parse(t.transactionDate!);
               if (_isCustomRange && _selectedDateRange != null) {
-                // Lọc theo khoảng ngày (A -> B)
                 final start = DateTime(_selectedDateRange!.start.year, _selectedDateRange!.start.month, _selectedDateRange!.start.day);
                 final end = DateTime(_selectedDateRange!.end.year, _selectedDateRange!.end.month, _selectedDateRange!.end.day, 23, 59, 59);
                 return date.isAfter(start.subtract(const Duration(seconds: 1))) && date.isBefore(end);
               } else {
-                // Lọc theo tháng mặc định
                 return date.month == _focusedMonth.month && date.year == _focusedMonth.year;
               }
             } catch (_) {
@@ -185,7 +206,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
           return SingleChildScrollView(
             child: Column(
               children: [
-                _buildTimeSelector(), // Bộ chọn thời gian mới
+                _buildTimeSelector(),
                 _buildSummaryGrid(totalIncome, totalExpense),
                 const SizedBox(height: 16),
                 _buildTabSelector(),
@@ -199,7 +220,6 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
     );
   }
 
-  // WIDGET CHỌN THỜI GIAN MỚI (Thay thế mũi tên)
   Widget _buildTimeSelector() {
     String label = "";
     if (_isCustomRange && _selectedDateRange != null) {
@@ -265,7 +285,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
               ],
             ),
             const Divider(height: 32, color: Colors.white12),
-            Text("Thu chi thực tế", style: TextStyle(color: Colors.white70, fontSize: 12)),
+            const Text("Thu chi thực tế", style: TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 4),
             Text(
               "${net >= 0 ? '+' : ''}${fmt.format(net)}đ",
@@ -356,7 +376,8 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
           leading: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: (cat['color'] as Color).withOpacity(0.1),
+              // SỬA: Dùng withValues thay cho withOpacity để tránh warning
+              color: (cat['color'] as Color).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(cat['icon'], color: cat['color'], size: 24),
@@ -379,7 +400,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                   categoryIcon: cat['icon'],
                   categoryColor: cat['color'],
                   totalAmount: cat['amount'].toDouble(),
-                  month: _focusedMonth, // Lưu ý: Nếu xem Range, màn hình chi tiết cũng cần được cập nhật logic
+                  month: _focusedMonth,
                 ),
               ),
             );
