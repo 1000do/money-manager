@@ -6,7 +6,10 @@ class TransactionDAO {
 
   Future<int> insertTransaction(Transaction transaction) async {
     final db = await _dbHelper.database;
-    return await db.insert('transactions', transaction.toMap());
+    // return await db.insert('transactions', transaction.toMap());
+    int id = await db.insert('transactions', transaction.toMap());
+    print('Transaction inserted with ID: $id');
+    return id;
   }
 
   Future<int> updateTransaction(Transaction transaction) async {
