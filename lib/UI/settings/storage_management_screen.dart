@@ -223,7 +223,7 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              await ref.read(exportProvider.notifier).restoreBackup(path, 1); // accountId mặc định là 1
+              await ref.read(exportProvider.notifier).restoreBackup(path);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text("Đã khôi phục và đồng bộ dữ liệu thành công!")),

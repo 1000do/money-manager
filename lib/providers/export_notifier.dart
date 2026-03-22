@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:money_manager/providers/account_notifier.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../services/export_service.dart';
 import 'Transaction_notifier.dart'; // Để cập nhật lại danh sách giao dịch
@@ -36,9 +37,15 @@ class ExportNotifier extends _$ExportNotifier {
   }
 
   // Hàm quan trọng: Khôi phục/Nhập dữ liệu từ CSV
-  Future<void> restoreBackup(String path, int accountId) async {
+  Future<void> restoreBackup(String path) async {
+    final account = await ref.read(accountProvider.future);
+    if (account == null || account.accountId == null){
+      return;
+    }
+    final accountId = account.accountId ?? 0;
     state = const AsyncLoading();
     try {
+
       await _service.restoreBackup(path, accountId);
 
       // ĐÂY LÀ CHỖ GIẢI QUYẾT VẤN ĐỀ CỦA BẠN:
