@@ -76,6 +76,14 @@ class TransactionDAO {
       ORDER BY t.transaction_date DESC
     ''');
   }
-
+  // Hàm xóa toàn bộ giao dịch của một tài khoản để ghi đè dữ liệu mới
+  Future<void> deleteAllTransactions(int accountId) async {
+    final db = await _dbHelper.database;
+    await db.delete(
+      'transactions',
+      where: 'account_id = ?',
+      whereArgs: [accountId],
+    );
+  }
 
 }
