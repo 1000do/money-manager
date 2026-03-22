@@ -113,19 +113,20 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                   );
 
                   // HIỂN THỊ POPUP THÔNG BÁO (Hiện cho đến khi bấm X)
-                  if (result.status == ShareResultStatus.success) {
+                  if (result.status == ShareResultStatus.success && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text("Lưu thành công qua: ${result.raw}"),
                         backgroundColor: Colors.green,
-                        duration: const Duration(days: 1), // Giữ popup đứng yên
-                        action: SnackBarAction(
-                          label: 'X',
-                          textColor: Colors.white,
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                          },
-                        ),
+                        duration: const Duration(seconds: 5), // Giữ popup đứng yên
+                        dismissDirection: DismissDirection.horizontal,
+                        // action: SnackBarAction(
+                        //   label: 'X',
+                        //   textColor: Colors.white,
+                        //   onPressed: () {
+                        //     ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                        //   },
+                        // ),
                       ),
                     );
                   }
