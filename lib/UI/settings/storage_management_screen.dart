@@ -16,6 +16,9 @@ class StorageManagementScreen extends ConsumerStatefulWidget {
 class _StorageManagementScreenState extends ConsumerState<StorageManagementScreen> {
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+
+
     // Lắng nghe dữ liệu từ Provider
     final backupsAsync = ref.watch(exportProvider);
 
@@ -46,9 +49,41 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
               },
             ),
           ),
-          _buildBottomActions(),
+
+          //Giãn cách dòng để đảm bảo floatingActionButtons không hiển thị đè lên danh sách
+          SizedBox(height: screenSize.height * 0.2)
         ],
       ),
+      floatingActionButton:Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: screenSize.height * 0.01,
+        children: [
+          SizedBox(
+            height: screenSize.height * 0.07,
+            child: FloatingActionButton(
+              heroTag: 'fab"_backup',
+              onPressed: (){
+              ref.read(exportProvider.notifier).createBackup();
+            },
+            tooltip: 'Tạo bản sao lưu',
+            backgroundColor: Colors.green,
+            child: Icon(Icons.backup),
+            ),
+          ),
+          SizedBox(
+            height: screenSize.height * 0.07,
+            child: FloatingActionButton(
+              heroTag: 'fab_restore',
+              onPressed: (){
+              ref.read(exportProvider.notifier).importBackup();
+            },
+            tooltip: 'Khôi phục dữ liệu từ bản sao lưu',
+            backgroundColor: Colors.blueAccent,
+            child: Icon(Icons.restore),
+                ),
+          ),
+        ],
+      )
     );
   }
 
@@ -109,11 +144,14 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
     );
   }
 
+
   Widget _buildBottomActions() {
     return Container(
       padding: const EdgeInsets.all(16),
       color: const Color(0xFF1E1E1E),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Expanded(
             child: ElevatedButton.icon(
