@@ -25,9 +25,6 @@ class SettingsScreen extends ConsumerWidget {
 
           // --- Khối 1: Cài đặt & Premium ---
           _buildSection([
-
-
-
             const Divider(height: 1, color: Colors.white12),
             _buildMenuItem(
               icon: Icons.warning_amber,
@@ -42,6 +39,7 @@ class SettingsScreen extends ConsumerWidget {
 
           // --- Khối 2: 4 loại Báo cáo ---
           _buildSection([
+            const Divider(height: 1, color: Colors.white12),
             _buildMenuItem(
               icon: Icons.bar_chart,
               title: 'Báo cáo trong năm',
@@ -78,6 +76,7 @@ class SettingsScreen extends ConsumerWidget {
 
           // --- Khối 3: Dữ liệu & Hệ thống ---
           _buildSection([
+            const Divider(height: 1, color: Colors.white12),
             _buildMenuItem(
               icon: Icons.file_download_outlined,
               title: 'Quản lý sao lưu',
@@ -92,17 +91,17 @@ class SettingsScreen extends ConsumerWidget {
 
           // --- Khối 4: Trợ giúp & Đăng xuất ---
           _buildSection([
-            _buildMenuItem(
-              icon: Icons.help_outline,
-              title: 'Trợ giúp',
-              onTap: () {},
-            ),
-            const Divider(height: 1, color: Colors.white12),
-            _buildMenuItem(
-              icon: Icons.info_outline,
-              title: 'Thông tin ứng dụng',
-              onTap: () {},
-            ),
+            // _buildMenuItem(
+            //   icon: Icons.help_outline,
+            //   title: 'Trợ giúp',
+            //   onTap: () {},
+            // ),
+            // const Divider(height: 1, color: Colors.white12),
+            // _buildMenuItem(
+            //   icon: Icons.info_outline,
+            //   title: 'Thông tin ứng dụng',
+            //   onTap: () {},
+            // ),
             const Divider(height: 1, color: Colors.white12),
             _buildMenuItem(
               icon: Icons.logout,
