@@ -63,7 +63,6 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
       return;
     }
 
-    // Lấy account hiện tại từ session
     final account = ref.read(accountProvider).value;
     if (account == null || account.accountId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -74,7 +73,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
 
     final transaction = Transaction(
       transactionId: widget.isEditMode ? widget.initialTransaction!.transactionId : null,
-      accountId: account.accountId!, // Sử dụng ID từ session thay vì fix cứng số 1
+      accountId: account.accountId!, 
       categoryId: selectedCategoryId!,
       transactionType: _isIncome ? 'income' : 'expense',
       amount: amount,
@@ -330,20 +329,24 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
+              color: isSelected ? color.withOpacity(0.2) : const Color(0xFF1E1E1E),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isSelected ? Colors.white : Colors.transparent,
-                width: 1.5,
+                color: isSelected ? color : Colors.transparent,
+                width: 2,
               ),
             ),
-            child: Icon(icon, color: color, size: 28),
+            child: Icon(icon, color: isSelected ? color : color.withOpacity(0.8), size: 28),
           ),
           const SizedBox(height: 8),
           Text(
             name,
             textAlign: TextAlign.center,
-            style: TextStyle(color: isSelected ? Colors.white : Colors.grey, fontSize: 12),
+            style: TextStyle(
+              color: isSelected ? Colors.white : Colors.grey, 
+              fontSize: 12,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -353,14 +356,15 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   }
 
   Color _getCategoryColor(String name) {
-    switch (name) {
+    switch (name.trim()) {
       case 'Ăn uống': return Colors.orange;
       case 'Chi tiêu': return Colors.green;
       case 'Quần áo': return Colors.blue;
       case 'Mỹ phẩm': return Colors.pink;
       case 'Phí gia': return Colors.amber;
       case 'Y tế': return Colors.teal;
-      default: return Colors.white70;
+      default: 
+        return Color((name.hashCode & 0x00FFFFFF) | 0xFF000000).withOpacity(0.8);
     }
   }
 }
