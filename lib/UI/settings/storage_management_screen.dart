@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import '../../providers/export_notifier.dart';
 import '../../providers/Transaction_notifier.dart'; // THÊM DÒNG NÀY
+import '../../providers/notification_notifier.dart';
 import '../../services/export_service.dart'; // ĐẢM BẢO CÓ DÒNG NÀY
 
 class StorageManagementScreen extends ConsumerStatefulWidget {
@@ -87,17 +88,13 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
                     SnackBar(
                       content: Text("Lưu thành công qua: ${result.raw}"),
                       backgroundColor: Colors.green,
-                      duration: const Duration(days: 1),
-                      action: SnackBarAction(
-                        label: 'X',
-                        textColor: Colors.white,
-                        onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
-                      ),
+                      duration: const Duration(seconds: 10),
+                      dismissDirection: DismissDirection.horizontal,
                     ),
                   );
                 }
               },
-              tooltip: 'Xuất thống kê CSV', // Đổi tooltip cho đúng chức năng mới
+              tooltip: 'Sao lưu dữ liệu', // Đổi tooltip cho đúng chức năng mới
               backgroundColor: Colors.green,
               child: const Icon(Icons.cloud_upload), // Giữ icon đám mây
             ),
@@ -108,7 +105,7 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
             child: FloatingActionButton(
               heroTag: 'fab_restore',
               onPressed: (){
-              ref.read(exportProvider.notifier).importBackup();
+                ref.read(exportProvider.notifier).importBackup();
             },
             tooltip: 'Khôi phục dữ liệu từ bản sao lưu',
             backgroundColor: Colors.blueAccent,
@@ -231,6 +228,10 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text("Đã khôi phục và đồng bộ dữ liệu thành công!")),
                 );
+              Future.microtask((){
+                if (mounted) ref.read(notificationProvider.notifier).checkAndFire(context);
+              });
+
               }
             },
             child: const Text("Đồng ý", style: TextStyle(color: Colors.green)),
