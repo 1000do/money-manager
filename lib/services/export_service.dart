@@ -106,18 +106,18 @@ class ExportService {
     final File file = File(backupPath);
     final String csvString = await file.readAsString();
 
-    // 1. Chuyển chuỗi CSV thành List các dòng
     List<List<dynamic>> rows = const CsvToListConverter().convert(csvString);
-
     if (rows.isEmpty) return;
 
-    // 2. Bỏ dòng tiêu đề (Ngay, Hang muc, Loai...)
-    rows.removeAt(0);
+    rows.removeAt(0); // Bỏ tiêu đề
 
     final transactionDAO = TransactionDAO();
-    final categoryDAO = CategoryDAO();
 
-    // Lấy danh sách category hiện có để so khớp tên -> ID
+    // === BƯỚC MỚI: XÓA TOÀN BỘ DỮ LIỆU CŨ TRƯỚC KHI GHI ĐÈ ===
+    await transactionDAO.deleteAllTransactions(accountId);
+    // =======================================================
+
+    final categoryDAO = CategoryDAO();
     final allCategories = await categoryDAO.getAllCategories();
 
     for (var row in rows) {

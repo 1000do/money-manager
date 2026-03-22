@@ -79,63 +79,63 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
       appBar: AppBar(
         title: const Text('Báo cáo'),
         actions: [
-          // Nút xuất file CSV dựa trên dữ liệu đang hiển thị
-          transactionsAsync.when(
-            data: (allTransactions) {
-              return IconButton(
-                icon: const Icon(Icons.output),
-                onPressed: () async {
-                  // Logic lọc dữ liệu để xuất
-                  final toExport = allTransactions.where((t) {
-                    if (t.transactionDate == null) return false;
-                    try {
-                      final date = DateTime.parse(t.transactionDate!);
-                      if (_isCustomRange && _selectedDateRange != null) {
-                        final start = DateTime(_selectedDateRange!.start.year, _selectedDateRange!.start.month, _selectedDateRange!.start.day);
-                        final end = DateTime(_selectedDateRange!.end.year, _selectedDateRange!.end.month, _selectedDateRange!.end.day, 23, 59, 59);
-                        return date.isAfter(start.subtract(const Duration(seconds: 1))) && date.isBefore(end);
-                      }
-                      return date.month == _focusedMonth.month && date.year == _focusedMonth.year;
-                    } catch (_) {
-                      return false;
-                    }
-                  }).toList();
-
-                  if (toExport.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Không có dữ liệu để xuất")));
-                    return;
-                  }
-
-                  // Gọi hàm xuất file và nhận kết quả
-                  final result = await ExportService().exportTransactionsToCsv(
-                      toExport,
-                      _isCustomRange ? "bao_cao_tuy_chon" : "bao_cao_thang_${_focusedMonth.month}_${_focusedMonth.year}"
-                  );
-
-                  // HIỂN THỊ POPUP THÔNG BÁO (Hiện cho đến khi bấm X)
-                  if (result.status == ShareResultStatus.success && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Lưu thành công qua: ${result.raw}"),
-                        backgroundColor: Colors.green,
-                        duration: const Duration(seconds: 5), // Giữ popup đứng yên
-                        dismissDirection: DismissDirection.horizontal,
-                        // action: SnackBarAction(
-                        //   label: 'X',
-                        //   textColor: Colors.white,
-                        //   onPressed: () {
-                        //     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                        //   },
-                        // ),
-                      ),
-                    );
-                  }
-                },
-              );
-            },
-            loading: () => const SizedBox(),
-            error: (_, __) => const SizedBox(),
-          ),
+          // // Nút xuất file CSV dựa trên dữ liệu đang hiển thị
+          // transactionsAsync.when(
+          //   data: (allTransactions) {
+          //     return IconButton(
+          //       icon: const Icon(Icons.output),
+          //       onPressed: () async {
+          //         // Logic lọc dữ liệu để xuất
+          //         final toExport = allTransactions.where((t) {
+          //           if (t.transactionDate == null) return false;
+          //           try {
+          //             final date = DateTime.parse(t.transactionDate!);
+          //             if (_isCustomRange && _selectedDateRange != null) {
+          //               final start = DateTime(_selectedDateRange!.start.year, _selectedDateRange!.start.month, _selectedDateRange!.start.day);
+          //               final end = DateTime(_selectedDateRange!.end.year, _selectedDateRange!.end.month, _selectedDateRange!.end.day, 23, 59, 59);
+          //               return date.isAfter(start.subtract(const Duration(seconds: 1))) && date.isBefore(end);
+          //             }
+          //             return date.month == _focusedMonth.month && date.year == _focusedMonth.year;
+          //           } catch (_) {
+          //             return false;
+          //           }
+          //         }).toList();
+          //
+          //         if (toExport.isEmpty) {
+          //           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Không có dữ liệu để xuất")));
+          //           return;
+          //         }
+          //
+          //         // Gọi hàm xuất file và nhận kết quả
+          //         final result = await ExportService().exportTransactionsToCsv(
+          //             toExport,
+          //             _isCustomRange ? "bao_cao_tuy_chon" : "bao_cao_thang_${_focusedMonth.month}_${_focusedMonth.year}"
+          //         );
+          //
+          //         // HIỂN THỊ POPUP THÔNG BÁO (Hiện cho đến khi bấm X)
+          //         if (result.status == ShareResultStatus.success && context.mounted) {
+          //           ScaffoldMessenger.of(context).showSnackBar(
+          //             SnackBar(
+          //               content: Text("Lưu thành công qua: ${result.raw}"),
+          //               backgroundColor: Colors.green,
+          //               duration: const Duration(seconds: 5), // Giữ popup đứng yên
+          //               dismissDirection: DismissDirection.horizontal,
+          //               // action: SnackBarAction(
+          //               //   label: 'X',
+          //               //   textColor: Colors.white,
+          //               //   onPressed: () {
+          //               //     ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          //               //   },
+          //               // ),
+          //             ),
+          //           );
+          //         }
+          //       },
+          //     );
+          //   },
+          //   loading: () => const SizedBox(),
+          //   error: (_, __) => const SizedBox(),
+          // ),
 
           if (_isCustomRange)
             IconButton(

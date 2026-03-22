@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import '../../providers/export_notifier.dart';
+import '../../providers/Transaction_notifier.dart'; // THÊM DÒNG NÀY
+import '../../services/export_service.dart'; // ĐẢM BẢO CÓ DÒNG NÀY
 
 class StorageManagementScreen extends ConsumerStatefulWidget {
   const StorageManagementScreen({super.key});
@@ -58,18 +60,49 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
         mainAxisSize: MainAxisSize.min,
         spacing: screenSize.height * 0.01,
         children: [
-          SizedBox(
-            height: screenSize.height * 0.07,
+          // Tìm đến hàng khoảng 65
+          SizedBox(            height: screenSize.height * 0.07,
             child: FloatingActionButton(
-              heroTag: 'fab"_backup',
-              onPressed: (){
-              ref.read(exportProvider.notifier).createBackup();
-            },
-            tooltip: 'Tạo bản sao lưu',
-            backgroundColor: Colors.green,
-            child: Icon(Icons.backup),
+              heroTag: 'fab_backup', // Sửa lại heroTag cho chuẩn
+              onPressed: () async {
+                // 1. Lấy toàn bộ danh sách giao dịch
+                final transactions = ref.read(transactionProvider).value ?? [];
+
+                if (transactions.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Không có dữ liệu để xuất"))
+                  );
+                  return;
+                }
+
+                // 2. Gọi hàm xuất CSV tổng hợp (xuất tất cả thay vì theo tháng)
+                final result = await ExportService().exportTransactionsToCsv(
+                    transactions,
+                    "bao_cao_tong_hop_${DateFormat('dd_MM_yyyy').format(DateTime.now())}"
+                );
+
+                // 3. Hiện thông báo Popup đứng yên đến khi bấm X
+                if (result.status == ShareResultStatus.success && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Lưu thành công qua: ${result.raw}"),
+                      backgroundColor: Colors.green,
+                      duration: const Duration(days: 1),
+                      action: SnackBarAction(
+                        label: 'X',
+                        textColor: Colors.white,
+                        onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
+                      ),
+                    ),
+                  );
+                }
+              },
+              tooltip: 'Xuất thống kê CSV', // Đổi tooltip cho đúng chức năng mới
+              backgroundColor: Colors.green,
+              child: const Icon(Icons.cloud_upload), // Giữ icon đám mây
             ),
           ),
+
           SizedBox(
             height: screenSize.height * 0.07,
             child: FloatingActionButton(
@@ -118,9 +151,9 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
             children: [
               _actionButton("Tiếp tục", Colors.green, () => _confirmRestore(file.path)),
               const SizedBox(width: 8),
-              _actionButton("Tải xuống", Colors.blue, () async {
-                await Share.shareXFiles([XFile(file.path)]);
-              }),
+              // _actionButton("Tải xuống", Colors.blue, () async {
+              //   await Share.shareXFiles([XFile(file.path)]);
+              // }),
               const SizedBox(width: 8),
               _actionButton("Xóa", Colors.redAccent, () => _confirmDelete(file.path)),
             ],
