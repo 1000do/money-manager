@@ -1,9 +1,7 @@
-import 'package:another_flushbar/flushbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:money_manager/providers/notification_notifier.dart';
-import '../../Models/Notification.dart' as model;
 import '../../Models/Transaction.dart';
 import '../../providers/Category_notifier.dart';
 import '../../providers/Transaction_notifier.dart';

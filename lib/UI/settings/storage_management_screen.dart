@@ -147,11 +147,7 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
           Row(
             children: [
               _actionButton("Tiếp tục", Colors.green, () => _confirmRestore(file.path)),
-              const SizedBox(width: 8),
-              // _actionButton("Tải xuống", Colors.blue, () async {
-              //   await Share.shareXFiles([XFile(file.path)]);
-              // }),
-              const SizedBox(width: 8),
+              const SizedBox(width: 16),
               _actionButton("Xóa", Colors.redAccent, () => _confirmDelete(file.path)),
             ],
           )
@@ -174,42 +170,6 @@ class _StorageManagementScreenState extends ConsumerState<StorageManagementScree
     );
   }
 
-
-  Widget _buildBottomActions() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      color: const Color(0xFF1E1E1E),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Expanded(
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.upload_file),
-              label: const Text("Tải bản lưu lên"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent,
-                minimumSize: const Size(0, 50),
-              ),
-              onPressed: () => ref.read(exportProvider.notifier).importBackup(),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.add_to_photos),
-              label: const Text("Tạo bản lưu mới"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                minimumSize: const Size(0, 50),
-              ),
-              onPressed: () => ref.read(exportProvider.notifier).createBackup(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   void _confirmRestore(String path) {
     showDialog(

@@ -8,7 +8,6 @@ import '../../providers/account_notifier.dart';
 import '../authentication/login_screen.dart';
 import 'all_time_category_report_screen.dart';
 import 'all_time_report_screen.dart';
-import 'basic_settings_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -23,7 +22,7 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           const SizedBox(height: 8),
 
-          // --- Khối 1: Cài đặt & Premium ---
+          // --- Khối 1: Hạn mức chi tiêu ---
           _buildSection([
             const Divider(height: 1, color: Colors.white12),
             _buildMenuItem(
@@ -74,7 +73,7 @@ class SettingsScreen extends ConsumerWidget {
           ]),
 
 
-          // --- Khối 3: Dữ liệu & Hệ thống ---
+          // --- Khối 3: Sao lưu ---
           _buildSection([
             const Divider(height: 1, color: Colors.white12),
             _buildMenuItem(
@@ -89,19 +88,8 @@ class SettingsScreen extends ConsumerWidget {
 
 
 
-          // --- Khối 4: Trợ giúp & Đăng xuất ---
+          // --- Khối 4: Đăng xuất ---
           _buildSection([
-            // _buildMenuItem(
-            //   icon: Icons.help_outline,
-            //   title: 'Trợ giúp',
-            //   onTap: () {},
-            // ),
-            // const Divider(height: 1, color: Colors.white12),
-            // _buildMenuItem(
-            //   icon: Icons.info_outline,
-            //   title: 'Thông tin ứng dụng',
-            //   onTap: () {},
-            // ),
             const Divider(height: 1, color: Colors.white12),
             _buildMenuItem(
               icon: Icons.logout,

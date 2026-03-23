@@ -30,8 +30,7 @@ class _ExpenseSettingsScreenState extends ConsumerState<ExpenseSettingsScreen> {
       body: expenseAsync.when(
         data: (data) {
           final record = data['expense_record'] as ExpenseRecord?;
-          if (record == null)
-            return const Center(child: Text("No record found"));
+          if (record == null) return const Center(child: Text("No record found"));
 
           ref.read(notificationProvider.notifier).checkAndFire(
                 context, notiLevel: notiLevel);

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:money_manager/Database/DatabaseHelper.dart';
 import '../Models/Notification.dart' as model;
 
@@ -22,7 +21,7 @@ class NotificationDAO{
 
     print('Fail to perform insertNotification');
     }catch(e){
-      print('An error occurred when insertNotification: ${e}');
+      print('An error occurred when insertNotification: $e');
     }
     return null;
 

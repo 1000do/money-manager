@@ -84,9 +84,4 @@ class TransactionNotifier extends _$TransactionNotifier {
     await future;
   }
 
-  Future<List<Transaction>> getExpenseTransactionsByDateRange(DateTime startDate, DateTime endDate) async{
-    // int accountId = ref.read(accountProvider.notifier).getAccountId();
-    int accountId = 1; //Mock value
-    return await _transactionDAO.getExpenseTransactionsByDateRange(accountId, startDate, endDate);
-  }
 }
