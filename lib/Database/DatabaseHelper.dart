@@ -16,7 +16,8 @@ class DatabaseHelper {
   // Nâng version lên 12 để thêm cột balance vô accounts
   // Nâng version lên 13 để cho balance âm đc
   // Nâng version lên 14 để thêm cột email vô accounts
-  static const _databaseVersion = 14;
+  // Nâng version lên 15 để bỏ expenses_view
+  static const _databaseVersion = 15;
 
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
@@ -163,11 +164,5 @@ class DatabaseHelper {
     )
     ''');
 
-    await db.execute('''
-    CREATE VIEW expenses_view AS
-    SELECT transaction_id, account_id, category_id, amount, transaction_date
-    FROM transactions
-    WHERE transaction_type = 'expense';
-    ''');
   }
 }
